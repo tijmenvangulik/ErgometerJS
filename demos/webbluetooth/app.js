@@ -287,7 +287,7 @@ class Demo {
         $("#info").text(info);
     }
     showData(data) {
-        $("#data").text($("#data").text() + data);
+        $("#data").text(($("#data").text() + data).slice(-5000));
         console.debug(data);
     }
     initialize() {
@@ -316,34 +316,7 @@ class Demo {
             $('#info').text("Your browser does not support web blue tooth or web blue tooth is not enabled.");
             $("#StartScan").hide();
         }
-        //csafe command tests, shared with the web usb debug demo (see demos/shared/csafeTests.ts)
-        this._tests = new CsafeTests(this.performanceMonitor, (text) => this.showCsafe(text), true);
-        $("#authenticate").click(() => this.authenticate());
-        $("#testPublic").click(() => this._tests.publicCommands());
-        $("#testMonitorInfo").click(() => this._tests.monitorInfo());
-        $("#testWorkoutData").click(() => this._tests.workoutData());
-        $("#testUsersHeartRate").click(() => this._tests.usersHeartRate());
-        $("#testMerged").click(() => this._tests.merged());
-        $("#testProprietaryWorkout").click(() => this._tests.proprietaryWorkout());
-        $("#testSetDateTime").click(() => this._tests.setDateTime());
-        $("#testDisplayString").click(() => this._tests.displayString(String($("#displayText").val())));
-        $("#testMainScreen").click(() => this._tests.mainScreen());
-        $("#testLedOn").click(() => this._tests.ledBacklight(true));
-        $("#testLedOff").click(() => this._tests.ledBacklight(false));
-        $("#testTooBig").click(() => this._tests.tooBigForBluetooth());
-        $("#clearCsafe").click(() => $("#csafe").empty());
-        $("#trace").change(() => {
-            this.performanceMonitor.logLevel = $("#trace").is(":checked") ? ergometer.LogLevel.trace : ergometer.LogLevel.error;
-        });
-    }
-    authenticate() {
-        //uses the csafe buffer commands getHardwareAddress and setAuthenticationPassword (see demos/shared/csafeTests.ts)
-        this._tests.authenticate(String($("#authPassword").val() || "").trim());
-    }
-    /** csafe test results, newest on top */
-    showCsafe(text) {
-        $("#csafe").prepend($("<div/>").text(text));
-        console.debug(text);
+        this.initCoachUi();
     }
     onLog(info, logLevel) {
         if (this.performanceMonitor.logLevel == ergometer.LogLevel.trace)
@@ -353,9 +326,11 @@ class Demo {
     }
     onRowingGeneralStatus(data) {
         this.showData('RowingGeneralStatus:' + JSON.stringify(data));
+        this.sendToPython("RowingGeneralStatus", data);
     }
     onRowingAdditionalStatus1(data) {
         this.showData('RowingAdditionalStatus1:' + JSON.stringify(data));
+        this.sendToPython("RowingAdditionalStatus1", data);
     }
     onRowingAdditionalStatus2(data) {
         this.showData('RowingAdditionalStatus2:' + JSON.stringify(data));
@@ -365,6 +340,7 @@ class Demo {
     }
     onRowingAdditionalStrokeData(data) {
         this.showData('RowingAdditionalStrokeData:' + JSON.stringify(data));
+        this.sendToPython("RowingAdditionalStrokeData", data);
     }
     onRowingSplitIntervalData(data) {
         this.showData('RowingSplitIntervalData:' + JSON.stringify(data));
@@ -372,7 +348,6 @@ class Demo {
     onRowingAdditionalSplitIntervalData(data) {
         this.showData('RowingAdditionalSplitIntervalData:' + JSON.stringify(data));
     }
-    //
     onWorkoutSummaryData(data) {
         this.showData('WorkoutSummaryData' + JSON.stringify(data));
     }
@@ -392,20 +367,19 @@ class Demo {
             //send two commands and show the results in a jquery way
             this.performanceMonitor.newCsafeBuffer()
                 .getStrokeState({
-                onDataReceived: (strokeState) => {
-                    this.showData(`stroke state: ${strokeState}`);
-                }
-            })
+                    onDataReceived: (strokeState) => {
+                        this.showData(`stroke state: ${strokeState}`);
+                    }
+                })
                 .getVersion({
-                onDataReceived: (version) => {
-                    this.showData(`Version hardware ${version.HardwareVersion} software:${version.FirmwareVersion}`);
-                }
-            })
-                .setProgram({ value: 1 /* ergometer.Program.StandardList1 */ })
+                    onDataReceived: (version) => {
+                        this.showData(`Version hardware ${version.HardwareVersion} software:${version.FirmwareVersion}`);
+                    }
+                })
                 .send()
                 .then(() => {
-                console.log("send done, you can send th next");
-            });
+                    console.log("send done, you can send th next");
+                });
         }
     }
     onPowerCurve(curve) {
@@ -420,6 +394,78 @@ class Demo {
             //just return true to to accept the user selection
             return true;
         });
+    }
+    connectPython() {
+        this.ws = new WebSocket("ws://localhost:8765");
+        this.ws.onopen = () => $("#conn").text("Coach server: connected");
+        this.ws.onclose = () => { this.ws = null; $("#conn").text("Coach server: NOT connected (is server.py running?)"); };
+        this.ws.onmessage = (e) => this.onPythonMessage(JSON.parse(e.data));
+    }
+    send(obj) { if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(obj)); }
+    sendToPython(name, data) { this.send({ type: "pm5", name: name, data: data }); }
+    initCoachUi() {
+        this.connectPython();
+        const base = () => ({ user_id: $("#userId").val().trim(), test: $("#testMode").is(":checked") });
+        $("#lookupBtn").click(() => this.send({ type: "lookup", ...base() }));
+        $(".mood").click((e) => $("#moodText").val($(e.target).text()));
+        $("#startBtn").click(() => this.send({
+            type: "start", ...base(),
+            duration: +$("#duration").val(), mood: $("#moodText").val() || "normal, moderate effort"
+        }));
+        $("#damperBtn").click(() => { this.send({ type: "confirm_damper" }); $("#damperBtn").prop("disabled", true); });
+        $("#abortBtn").click(() => this.send({ type: "abort" }));
+        $(".moodAfter").click((e) => { this.send({ type: "mood_after", value: +$(e.target).text() }); $("#moodAfterBox").hide(); });
+    }
+    onPythonMessage(m) {
+        const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        switch (m.type) {
+            case "history":
+                $("#historyInfo").text(m.count ? m.count + " previous training(s) found and factored in" : "No previous trainings for this user");
+                break;
+            case "info": case "error":
+                $("#planBox").text(m.text); break;
+            case "plan":
+                $("#planBox").text("Model: " + m.model + " (" + m.latency_s + " s), trainings used: " + m.history_count);
+                $("#damper").text(m.damper);
+                $("#segments").text(m.segments.map(s => s.phase + " " + s.duration_min + " min @ " + s.target_watt + " W").join(" | "));
+                $("#rationale").text(m.rationale);
+                $("#interventions").text(m.interventions.length ? m.interventions.join("; ") : "none");
+                $("#geminiRaw").text(m.raw);
+                $("#damperBtn").prop("disabled", false);
+                break;
+            case "status":
+                $("#phase").text(m.phase);
+                $("#segment").text(fmt(m.segment_remaining_s) + (m.next_phase ? " until " + m.next_phase : " until the end"));
+                $("#target").text(m.target_watt + " W (range " + m.range_low + "-" + m.range_high + " W)");
+                $("#watt").text(m.watt + " W");
+                $("#zone").text({ ok: "IN RANGE", low: "TOO LOW - pedal harder", high: "TOO HIGH - ease off" }[m.zone]);
+                $("#speed").text(m.speed_kmh === null ? "-" : m.speed_kmh + " km/h");
+                $("#remaining").text(fmt(m.remaining_s));
+                $("#cadence").text(m.cadence_rpm ?? "-");
+                break;
+            case "hint":
+                $("#hint").text(m.text);
+                $("#hintLog").prepend($("<div>").text($("#remaining").text() + " - " + m.text));
+                break;
+            case "done":
+                $("#zone").text("Training finished"); $("#moodAfterBox").show(); break;
+            case "result": {
+                $("#moodAfterBox").hide();
+                if (!m.result) { $("#summary").text("No data recorded."); break; }
+                const r = m.result, last = m.previous[m.previous.length - 1];
+                let s = "Status: " + m.status + ". Main part: " + r.avg_watt + " W average (target " + m.main_target +
+                    " W), " + r.time_in_zone_pct + "% of the time in range, damper " + m.damper + ".";
+                if (last && last.avg_watt !== null)
+                    s += " Versus the last training: " + (r.avg_watt - last.avg_watt).toFixed(1) + " W average, " +
+                        (r.time_in_zone_pct - last.zone_pct).toFixed(1) + " points in range.";
+                $("#summary").text(s);
+                const row = (...c) => "<tr><td>" + c.join("</td><td>") + "</td></tr>";
+                let rows = row("this training", m.damper, r.avg_watt, r.time_in_zone_pct, r.mood_after ?? "-", m.status);
+                m.previous.slice().reverse().forEach(p => rows += row(p.date, p.damper ?? "-", p.avg_watt ?? "-", p.zone_pct ?? "-", p.mood ?? "-", p.status));
+                $("#compare").html("<tr><th>Training</th><th>Damper</th><th>Avg W</th><th>In range %</th><th>Mood</th><th>Status</th></tr>" + rows);
+                break;
+            }
+        }
     }
     pageLoaded() {
     }

@@ -18,30 +18,50 @@ on: <br>
 <a href="https://github.com/WebBluetoothCG/web-bluetooth">More info on web bluetooth</a>
 <br>
 <br>
-<button id="StartScan">Start scan</button><br>
 <br>
-<h2>CSAFE command tests</h2>
-Over bluetooth the full proprietary command set is available without authentication.<br>
-Each command is sent in its own buffer. A request must fit in one 20 byte bluetooth packet.<br>
-<input id="authPassword" type="password" size="20" placeholder="16 hex chars password">
-<button id="authenticate">Authenticate (optional over bluetooth)</button><br>
-<button id="testPublic">Public commands</button>
-<button id="testMonitorInfo">Monitor info</button>
-<button id="testWorkoutData">Workout data</button>
-<button id="testUsersHeartRate">Users / heart rate / games</button>
-<button id="testMerged">Merged frame (several gets in one buffer)</button><br>
-<button id="testProprietaryWorkout">Proprietary workout 2000m/500m</button>
-<button id="testSetDateTime">Set date/time to now</button>
-<input id="displayText" type="text" size="13" maxlength="13" value="Hello BLE">
-<button id="testDisplayString">Show text (max 13)</button>
-<button id="testMainScreen">Main screen</button>
-<button id="testLedOn">LED backlight 100%</button>
-<button id="testLedOff">LED backlight off</button>
-<button id="testTooBig">Request too big (expect error)</button>
-<button id="clearCsafe">Clear</button>
-<label><input id="trace" type="checkbox"> Trace log (raw bytes, shown below)</label>
-<div id="csafe" style="max-height:400px;overflow:auto;border:1px solid #ccc;padding:4px;font-family:monospace;font-size:12px"></div>
-<h2>Info</h2>
+<div id="conn"></div>
+<h3>1. Setup</h3>
+<div>User ID: <input id="userId"> <button id="lookupBtn">Check history</button> <span id="historyInfo"></span></div>
+<br>
+<div>Duration (min): <input id="duration" type="number" value="10" min="3" max="120"></div>
+<br>
+<div>Mood:
+  <br>
+  <button class="mood">I want an easy warmup</button>
+  <button class="mood">I want a moderate training</button>
+  <button class="mood">I want a challenging training</button><br>
+  <input id="moodText" size="40" placeholder="insert your mood">
+</div>
+<br>
+<label><input type="checkbox" id="testMode"> Test run (3 min minimum)</label><br>
+<button id="startBtn">Create plan</button> <button id="StartScan">Connect bike</button>
+
+<h3>2. Plan</h3>
+<div id="planBox"></div>
+<div>Set the damper to: <b id="damper" style="font-size:2em"></b></div>
+<div>Segments: <span id="segments"></span></div>
+<div>Rationale: <span id="rationale"></span></div>
+<div>System adjustments: <span id="interventions"></span></div>
+<div>Gemini response: <pre id="geminiRaw"></pre></div>
+<button id="damperBtn" disabled>Damper is set, start training</button>
+
+<h3>3. Training</h3>
+<div>Phase: <b id="phase"></b> | <span id="segment"></span></div>
+<div>Target: <span id="target"></span></div>
+<div>Current power: <b id="watt"></b> | <b id="zone"></b></div>
+<div>Speed: <span id="speed"></span> | Remaining: <span id="remaining"></span></div>
+Cadence: <span id="cadence"></span> rpm |
+<div>Hint: <b id="hint"></b></div>
+<div id="hintLog" style="max-height:150px;overflow:auto"></div>
+<button id="abortBtn">Abort</button>
+<div id="moodAfterBox" style="display:none">Mood after training:
+  <button class="moodAfter">1</button><button class="moodAfter">2</button><button class="moodAfter">3</button><button class="moodAfter">4</button><button class="moodAfter">5</button></div>
+
+<h3>4. Result</h3>
+<div id="summary"></div>
+<table id="compare" border="1"></table>
+
+ <h2>Info</h2>
 
 
 <p id="data">
