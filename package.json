@@ -1,7 +1,7 @@
 {
   "name": "ergometer-js",
   "description": "Java script ergometer driver for concept 2 performance monitor with BLE and USB. (The PM5) Works on all major platforms using cordova and node/electron",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "main": "api/lib/ergometer.js",
   "module": "api/lib/esm/index.js",
   "types": "api/lib/ergometer.d.ts",
@@ -59,7 +59,7 @@
     "WebHid"
   ],
   "scripts": {
-    "test": "node --test api/tests/compatibility.test.js",
+    "test": "node --test api/tests/compatibility.test.js api/tests/forceCurve.test.js",
     "build:api": "node api/scripts/build.js && npm run build:compress",
     "watch:api": "node api/scripts/build.js --watch",
     "build:compress": "uglifyjs -c --comments /^!/ --output api/lib/ergometer.min.js api/lib/ergometer.js",

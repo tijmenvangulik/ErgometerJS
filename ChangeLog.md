@@ -1,3 +1,6 @@
+- 1.8.2
+  * Bluetooth force curve: the `powerCurveEvent` of `PerformanceMonitorBle` now comes from the force curve data characteristic (0x003D) of the PM5 instead of the csafe command `getPowerCurve`. Set `powerCurveSource` to `PowerCurveSource.csafe` for the old way. Falls back to csafe when the monitor does not have the characteristic and in multiplex mode. `powerCurveSourceInUse` tells which one is used.
+  * The web bluetooth demo can switch between the two.
 - 1.8.0
   * The source now uses modules (import/export) instead of namespaces. You can import the library: `import { PerformanceMonitorBle, csafe } from "ergometer-js"`.
   * `require("ergometer-js")` now returns the library, it was an empty object.

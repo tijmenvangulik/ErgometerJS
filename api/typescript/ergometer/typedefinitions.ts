@@ -164,6 +164,15 @@ export const enum SampleRate {
     rate250ms,
     rate100ms
 }
+/**
+ * Where PerformanceMonitorBle gets the force curve of the powerCurveEvent from
+ */
+export const enum PowerCurveSource {
+    /** ask for the curve with the csafe command getPowerCurve after every drive */
+    csafe,
+    /** the force curve data characteristic (0x003D) of the PM5, which sends the curve after every drive (default) */
+    ble
+}
 export const enum Program {
     Programmed,
     StandardList1,

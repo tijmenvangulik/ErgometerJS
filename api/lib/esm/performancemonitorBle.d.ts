@@ -23,7 +23,7 @@
  */
 import * as pubSub from "./pubsub.js";
 import * as ble from "./ble/index.js";
-import { SampleRate, type AdditionalWorkoutSummaryData, type AdditionalWorkoutSummaryData2, type HeartRateBeltInformation, type RowingAdditionalSplitIntervalData, type RowingAdditionalStatus1, type RowingAdditionalStatus2, type RowingAdditionalStrokeData, type RowingGeneralStatus, type RowingSplitIntervalData, type RowingStrokeData, type WorkoutSummaryData } from "./typedefinitions.js";
+import { PowerCurveSource, SampleRate, type AdditionalWorkoutSummaryData, type AdditionalWorkoutSummaryData2, type HeartRateBeltInformation, type RowingAdditionalSplitIntervalData, type RowingAdditionalStatus1, type RowingAdditionalStatus2, type RowingAdditionalStrokeData, type RowingGeneralStatus, type RowingSplitIntervalData, type RowingStrokeData, type WorkoutSummaryData } from "./typedefinitions.js";
 import { PerformanceMonitorBase } from "./performancemonitorBase.js";
 import { type ErrorHandler } from "./monitorBase.js";
 export interface RowingGeneralStatusEvent extends pubSub.ISubscription {
@@ -129,6 +129,14 @@ export declare class PerformanceMonitorBle extends PerformanceMonitorBase {
     private _sampleRate;
     private _autoReConnect;
     private _generalStatusEventAttachedByPowerCurve;
+    private _powerCurveSource;
+    private _forceCurveCharacteristicFailed;
+    private _forceCurveMultiplexLogged;
+    private _forceCurve;
+    private _forceCurveNotificationCount;
+    private _forceCurveNotificationsReceived;
+    private _forceCurveLastSequence;
+    private _forceCurveLastTime;
     private _recording;
     protected get recordingDriver(): ble.RecordingDriver;
     set driver(value: ble.IDriver);
@@ -167,6 +175,20 @@ export declare class PerformanceMonitorBle extends PerformanceMonitorBase {
      * @param value
      */
     set multiplex(value: boolean);
+    /**
+     * Where the force curve of the powerCurveEvent comes from:
+     * - PowerCurveSource.ble (default): the PM5 sends the curve after every drive over its force curve data characteristic (0x003D).
+     *   When the monitor does not have this characteristic (older firmware) or in multiplex mode, csafe is used.
+     * - PowerCurveSource.csafe: after every drive the curve is asked with the csafe command getPowerCurve (the default before 1.8.2).
+     * It can be changed at any time, also while connected.
+     */
+    get powerCurveSource(): PowerCurveSource;
+    set powerCurveSource(value: PowerCurveSource);
+    /**
+     * The source the force curve really comes from: csafe when powerCurveSource is ble but the force curve
+     * characteristic can not be used (multiplex mode, or the monitor does not have it).
+     */
+    get powerCurveSourceInUse(): PowerCurveSource;
     /**
      * an array of of performance monitor devices which where found during the scan.
      * the array is sorted by connection quality (best on top)
@@ -333,6 +355,19 @@ export declare class PerformanceMonitorBle extends PerformanceMonitorBase {
      */
     protected enableDisableNotification(): Promise<void>;
     protected onPowerCurveRowingGeneralStatus(data: RowingGeneralStatus): void;
+    /**
+     * true when the force curve is received with the force curve data characteristic instead of csafe
+     */
+    protected useForceCurveCharacteristic(): boolean;
+    protected enableForceCurveNotification(): Promise<void>;
+    /**
+     * Receives the force curve data characteristic (0x003D). The PM sends one curve after the drive, split over
+     * several notifications of at most 20 bytes:
+     * byte 0: high nibble the number of notifications of the curve, low nibble the number of 16 bit words in this one
+     * byte 1: sequence number
+     * then the words, little endian
+     */
+    protected handleForceCurveData(data: DataView): void;
     currentDriverIsWebBlueTooth(): boolean;
     protected initDriver(): void;
     protected checkInitDriver(): void;

@@ -66,6 +66,11 @@ export class Demo {
         this.performanceMonitor.additionalWorkoutSummaryData2Event.sub(this,this.onAdditionalWorkoutSummaryData2);
         this.performanceMonitor.powerCurveEvent.sub(this,this.onPowerCurve);
 
+        //the force curve can come from csafe or from the force curve characteristic, it can be switched while connected
+        $("#powerCurveSource").val(String(this.performanceMonitor.powerCurveSource));
+        $("#powerCurveSource").change(()=>{
+            this.performanceMonitor.powerCurveSource=parseInt($("#powerCurveSource").val() as string);
+        });
         $("#StartScan").click(()=>{
             this.startScan()
         });
@@ -180,7 +185,8 @@ export class Demo {
         }
     }
     protected onPowerCurve(curve : number[]) {
-        this.showData("Curve in gui: "+JSON.stringify(curve));
+        var source=this.performanceMonitor.powerCurveSourceInUse==ergometer.PowerCurveSource.ble?"bluetooth":"csafe";
+        this.showData("Curve from "+source+" ("+curve.length+" points): "+JSON.stringify(curve));
     }
 
 

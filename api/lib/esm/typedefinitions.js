@@ -168,6 +168,16 @@ export var SampleRate =
     SampleRate[SampleRate["rate250ms"] = 2] = "rate250ms";
     SampleRate[SampleRate["rate100ms"] = 3] = "rate100ms";
 return SampleRate; })({});
+/**
+ * Where PerformanceMonitorBle gets the force curve of the powerCurveEvent from
+ */
+export var PowerCurveSource =
+/* @__PURE__ */ (function (PowerCurveSource) {
+    /** ask for the curve with the csafe command getPowerCurve after every drive */
+    PowerCurveSource[PowerCurveSource["csafe"] = 0] = "csafe";
+    /** the force curve data characteristic (0x003D) of the PM5, which sends the curve after every drive (default) */
+    PowerCurveSource[PowerCurveSource["ble"] = 1] = "ble";
+return PowerCurveSource; })({});
 export var Program =
 /* @__PURE__ */ (function (Program) {
     Program[Program["Programmed"] = 0] = "Programmed";

@@ -19,6 +19,11 @@ on: <br>
 <br>
 <br>
 <button id="StartScan">Start scan</button><br>
+Force curve from
+<select id="powerCurveSource">
+  <option value="1">Bluetooth (force curve characteristic 0x003D)</option>
+  <option value="0">CSAFE (getPowerCurve after every drive)</option>
+</select><br>
 <br>
 <h2>CSAFE command tests</h2>
 Over bluetooth the full proprietary command set is available without authentication.<br>

@@ -94,6 +94,7 @@ function recordFailedRequests(monitor, events, clock) {
 async function replay(ergometer, clock, recording) {
     const events = [];
     const monitor = new ergometer.PerformanceMonitorBle();
+    monitor.powerCurveSource = 0; //csafe, like 1.7.2 (1.7.2 ignores this property)
     monitor.logLevel = ergometer.LogLevel.trace;
     subscribeAll(monitor, (name, args) => events.push(`${clock.time()} ${name} ${JSON.stringify(args)}`));
     recordFailedRequests(monitor, events, clock);
@@ -115,7 +116,7 @@ async function replay(ergometer, clock, recording) {
 const hexToBuffer = (hex) => Uint8Array.from(Buffer.from(hex, "hex")).buffer;
 
 /** a simulated bluetooth device, notify() sends data to the library */
-function createDevice(name, recording) {
+function createDevice(name, recording, missingCharacteristics = []) {
     const receivers = new Map();
     const short = (uuid) => uuid.slice(4, 8);
     const values = new Map(recording.filter((event) => event.eventType === "readCharacteristic").map((event) => [short(event.data.characteristicUUID), event.data.data]));
@@ -130,7 +131,10 @@ function createDevice(name, recording) {
             disconnect() {},
             async writeCharacteristic(service, characteristic, data) { written.push(`${short(characteristic)} ${Buffer.from(data.buffer).toString("hex")}`); },
             async readCharacteristic(service, characteristic) { return hexToBuffer(values.get(short(characteristic)) || "00"); },
-            async enableNotification(service, characteristic, receive) { receivers.set(short(characteristic), receive); },
+            async enableNotification(service, characteristic, receive) {
+                if (missingCharacteristics.includes(short(characteristic))) throw "characteristic not found";
+                receivers.set(short(characteristic), receive);
+            },
             async disableNotification(service, characteristic) { receivers.delete(short(characteristic)); }
         }
     };
@@ -147,6 +151,7 @@ async function simulateMonitor(ergometer, clock, recording, multiplex) {
     const events = [], packet = createPackets();
     const device = createDevice("PM5 430070439", recording);
     const monitor = new ergometer.PerformanceMonitorBle();
+    monitor.powerCurveSource = 0; //csafe, like 1.7.2 (1.7.2 ignores this property)
     monitor.multiplex = multiplex;
     monitor.driver = device.driver;
     recordFailedRequests(monitor, events, clock);
@@ -225,6 +230,37 @@ async function runCommands(ergometer, monitorClass) {
 }
 
 /** run one of the scenarios above, the result can be compared between versions */
+/**
+ * Connect to a simulated PM5 (powerCurveSource: the default, or source when given), then send the
+ * notifications of steps: { at: time in ms after connecting, notify: "003d" or another characteristic, hex }
+ * or { at, source: 0 or 1 } to change powerCurveSource. Returns the curves and the csafe requests sent.
+ */
+async function simulateForceCurve(ergometer, clock, { steps, missing = [], multiplex = false, source }) {
+    const events = [];
+    const device = createDevice("PM5 430070439", [], missing);
+    const monitor = new ergometer.PerformanceMonitorBle();
+    monitor.multiplex = multiplex;
+    monitor.driver = device.driver;
+    if (source !== undefined) monitor.powerCurveSource = source; //otherwise the default
+    monitor.powerCurveEvent.sub(monitor, (curve) => events.push({ at: clock.time() - start, curve, inUse: monitor.powerCurveSourceInUse }));
+    let start, ready = false;
+    const { setTimeout } = clock.globals;
+    //the steps start when the connection is ready
+    monitor.connectionStateChangedEvent.sub(monitor, (oldState, newState) => {
+        if (newState !== ergometer.MonitorConnectionState.readyForCommunication) return;
+        start = clock.time();
+        for (const step of steps)
+            setTimeout(() => step.source !== undefined ? monitor.powerCurveSource = step.source : device.notify(step.notify || "003d", step.hex), step.at);
+        setTimeout(() => { ready = true; }, Math.max(0, ...steps.map((step) => step.at)) + 1000);
+    });
+    monitor.startScan(() => true);
+    //the connection is made with promises: a timer every 100 ms lets them run, it stops after a minute when the connection is never ready
+    const tick = (count) => setTimeout(() => { if (count > 600) ready = true; else if (start === undefined) tick(count + 1); }, 100);
+    tick(0);
+    await clock.run(() => ready, 10 * 60 * 1000);
+    return { connected: start !== undefined, curves: events, sourceInUse: monitor.powerCurveSourceInUse, csafeRequests: device.written.filter((item) => item.startsWith("0021")).length };
+}
+
 function runScenario(ergometer, clock, name, argument) {
     const recording = JSON.parse(JSON.stringify(loadRecording()));
     switch (name) {
@@ -232,6 +268,7 @@ function runScenario(ergometer, clock, name, argument) {
         case "monitor": return simulateMonitor(ergometer, clock, recording, argument);
         case "heartRate": return simulateHeartRate(ergometer, clock);
         case "commands": return runCommands(ergometer, argument);
+        case "forceCurve": return simulateForceCurve(ergometer, clock, argument);
         default: throw new Error("unknown scenario " + name);
     }
 }

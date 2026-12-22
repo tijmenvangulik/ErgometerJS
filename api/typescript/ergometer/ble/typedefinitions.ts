@@ -63,6 +63,8 @@ export const  EXTRA_ROWING_SUMMARY_CHARACTERISIC =      "ce06003a-43e5-11e4-916c
 /** @internal */
 export const  HEART_RATE_BELT_INFO_CHARACTERISIC =       "ce06003b-43e5-11e4-916c-0800200c9a66";
 /** @internal */
+export const  FORCE_CURVE_DATA_CHARACTERISIC =         "ce06003d-43e5-11e4-916c-0800200c9a66";
+/** @internal */
 export const  MULTIPLEXED_INFO_CHARACTERISIC =         "ce060080-43e5-11e4-916c-0800200c9a66";
 
 /** @internal */

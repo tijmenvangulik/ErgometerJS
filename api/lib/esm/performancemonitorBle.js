@@ -65,6 +65,16 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
         //this causes some strange state on the device which breaks communcation after reconnecting
         this._autoReConnect = false;
         this._generalStatusEventAttachedByPowerCurve = false;
+        this._powerCurveSource = 1 /* PowerCurveSource.ble */;
+        //true when the force curve characteristic could not be enabled on this connection, then csafe is used
+        this._forceCurveCharacteristicFailed = false;
+        this._forceCurveMultiplexLogged = false;
+        //the force curve which is being received over the force curve characteristic
+        this._forceCurve = [];
+        this._forceCurveNotificationCount = 0; //0 when no curve is being received
+        this._forceCurveNotificationsReceived = 0;
+        this._forceCurveLastSequence = 0;
+        this._forceCurveLastTime = 0;
         this._recording = false;
         this._registeredGuids = {};
     }
@@ -151,6 +161,30 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
                 throw "property multiplex can not be changed after the connection is made.";
             this._multiplex = value;
         }
+    }
+    /**
+     * Where the force curve of the powerCurveEvent comes from:
+     * - PowerCurveSource.ble (default): the PM5 sends the curve after every drive over its force curve data characteristic (0x003D).
+     *   When the monitor does not have this characteristic (older firmware) or in multiplex mode, csafe is used.
+     * - PowerCurveSource.csafe: after every drive the curve is asked with the csafe command getPowerCurve (the default before 1.8.2).
+     * It can be changed at any time, also while connected.
+     */
+    get powerCurveSource() {
+        return this._powerCurveSource;
+    }
+    set powerCurveSource(value) {
+        if (value !== this._powerCurveSource) {
+            this._powerCurveSource = value;
+            this.enableDisableNotification().catch(this.getErrorHandlerFunc(""));
+        }
+    }
+    /**
+     * The source the force curve really comes from: csafe when powerCurveSource is ble but the force curve
+     * characteristic can not be used (multiplex mode, or the monitor does not have it).
+     */
+    get powerCurveSourceInUse() {
+        return this._powerCurveSource === 1 /* PowerCurveSource.ble */ && !this._forceCurveCharacteristicFailed && !this.multiplex ?
+            1 /* PowerCurveSource.ble */ : 0 /* PowerCurveSource.csafe */;
     }
     /**
      * an array of of performance monitor devices which where found during the scan.
@@ -367,6 +401,8 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
     clearAllBuffers() {
         super.clearAllBuffers(); //also clear the waiting csafe buffers and send queue
         this.clearRegisterdGuids();
+        this._forceCurveCharacteristicFailed = false;
+        this._forceCurveNotificationCount = 0;
     }
     /**
      *
@@ -564,7 +600,8 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
                     promises.push(this.disableNotification(ble.PMROWING_SERVICE, ble.HEART_RATE_BELT_INFO_CHARACTERISIC)
                         .catch(this.getErrorHandlerFunc("")));
             }
-            if (this.powerCurveEvent.count > 0) {
+            var useForceCurveCharacteristic = this.powerCurveEvent.count > 0 && this.useForceCurveCharacteristic();
+            if (this.powerCurveEvent.count > 0 && !useForceCurveCharacteristic) {
                 //when the status changes collect the power info
                 if (!this._generalStatusEventAttachedByPowerCurve) {
                     this._generalStatusEventAttachedByPowerCurve = true;
@@ -577,6 +614,11 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
                     this.rowingGeneralStatusEvent.unsub(this.onPowerCurveRowingGeneralStatus);
                 }
             }
+            if (useForceCurveCharacteristic)
+                promises.push(this.enableForceCurveNotification());
+            else
+                promises.push(this.disableNotification(ble.PMROWING_SERVICE, ble.FORCE_CURVE_DATA_CHARACTERISIC)
+                    .catch(this.getErrorHandlerFunc("")));
             if (this.multiplex && enableMultiPlex) {
                 enableMultiPlex = true;
                 promises.push(this.enableMultiplexNotification());
@@ -604,6 +646,81 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
                     }
                 })
                     .send();
+            }
+        }
+    }
+    /**
+     * true when the force curve is received with the force curve data characteristic instead of csafe
+     */
+    useForceCurveCharacteristic() {
+        if (this._powerCurveSource !== 1 /* PowerCurveSource.ble */ || this._forceCurveCharacteristicFailed)
+            return false;
+        if (this.multiplex) {
+            //the multiplexed characteristic has no force curve
+            if (!this._forceCurveMultiplexLogged) {
+                this._forceCurveMultiplexLogged = true;
+                this.showInfo("The force curve characteristic can not be used in multiplex mode, the force curve is read with csafe.");
+            }
+            return false;
+        }
+        return true;
+    }
+    enableForceCurveNotification() {
+        return this.enableNotification(ble.PMROWING_SERVICE, ble.FORCE_CURVE_DATA_CHARACTERISIC, (data) => {
+            this.handleDataCallback(data, this.handleForceCurveData);
+        }).catch((e) => {
+            //older firmware does not have this characteristic, use csafe for this connection
+            this._registeredGuids[ble.FORCE_CURVE_DATA_CHARACTERISIC] = 0;
+            this._forceCurveCharacteristicFailed = true;
+            this.showInfo("The force curve characteristic is not available (" + e + "), the force curve is read with csafe.");
+            return this.enableDisableNotification();
+        });
+    }
+    /**
+     * Receives the force curve data characteristic (0x003D). The PM sends one curve after the drive, split over
+     * several notifications of at most 20 bytes:
+     * byte 0: high nibble the number of notifications of the curve, low nibble the number of 16 bit words in this one
+     * byte 1: sequence number
+     * then the words, little endian
+     */
+    handleForceCurveData(data) {
+        if (this.logLevel >= LogLevel.trace)
+            this.traceInfo("force curve data: " + utils.typedArrayToHexString(new Uint8Array(data.buffer, data.byteOffset, data.byteLength)));
+        if (data.byteLength < 2)
+            return;
+        var header = data.getUint8(0);
+        var notificationCount = header >> 4;
+        var wordCount = Math.min(header & 0x0F, Math.floor((data.byteLength - 2) / 2));
+        var sequence = data.getUint8(1);
+        var now = utils.getTime();
+        if (this._forceCurveNotificationCount > 0) {
+            //the notifications of one curve come directly after each other. Start again when one is missing,
+            //so a lost notification costs one curve. The sequence number may count the notifications or the curves.
+            var sameCurve = notificationCount === this._forceCurveNotificationCount &&
+                (sequence === this._forceCurveLastSequence || sequence === ((this._forceCurveLastSequence + 1) & 0xFF)) &&
+                now - this._forceCurveLastTime < 500;
+            if (!sameCurve) {
+                this.traceInfo("force curve: notification missing, the curve is skipped");
+                this._forceCurveNotificationCount = 0;
+            }
+        }
+        if (this._forceCurveNotificationCount === 0) {
+            this._forceCurve = [];
+            this._forceCurveNotificationCount = Math.max(notificationCount, 1);
+            this._forceCurveNotificationsReceived = 0;
+        }
+        this._forceCurveLastSequence = sequence;
+        this._forceCurveLastTime = now;
+        this._forceCurveNotificationsReceived++;
+        for (var i = 0; i < wordCount; i++)
+            this._forceCurve.push(data.getUint16(2 + i * 2, true));
+        if (this._forceCurveNotificationsReceived >= this._forceCurveNotificationCount) {
+            var curve = this._forceCurve;
+            this._forceCurve = [];
+            this._forceCurveNotificationCount = 0;
+            if (curve.length > 0) {
+                this._powerCurve = curve;
+                this.powerCurveEvent.pub(curve);
             }
         }
     }

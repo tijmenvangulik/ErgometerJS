@@ -3,7 +3,7 @@
  * Created by tijmen on 28-12-15.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Unit = exports.Program = exports.SampleRate = exports.WorkoutDurationType = exports.StrokeState = exports.RowingState = exports.WorkoutState = exports.IntervalType = exports.ScreenValueCsafe = exports.ScreenValue = exports.ScreenType = exports.WorkoutType = exports.ErgmachineType = exports.RowingSampleRate = void 0;
+exports.Unit = exports.Program = exports.PowerCurveSource = exports.SampleRate = exports.WorkoutDurationType = exports.StrokeState = exports.RowingState = exports.WorkoutState = exports.IntervalType = exports.ScreenValueCsafe = exports.ScreenValue = exports.ScreenType = exports.WorkoutType = exports.ErgmachineType = exports.RowingSampleRate = void 0;
 var RowingSampleRate;
 (function (RowingSampleRate) {
     RowingSampleRate[RowingSampleRate["rate1sec"] = 0] = "rate1sec";
@@ -171,6 +171,16 @@ var SampleRate;
     SampleRate[SampleRate["rate250ms"] = 2] = "rate250ms";
     SampleRate[SampleRate["rate100ms"] = 3] = "rate100ms";
 })(SampleRate || (exports.SampleRate = SampleRate = {}));
+/**
+ * Where PerformanceMonitorBle gets the force curve of the powerCurveEvent from
+ */
+var PowerCurveSource;
+(function (PowerCurveSource) {
+    /** ask for the curve with the csafe command getPowerCurve after every drive */
+    PowerCurveSource[PowerCurveSource["csafe"] = 0] = "csafe";
+    /** the force curve data characteristic (0x003D) of the PM5, which sends the curve after every drive (default) */
+    PowerCurveSource[PowerCurveSource["ble"] = 1] = "ble";
+})(PowerCurveSource || (exports.PowerCurveSource = PowerCurveSource = {}));
 var Program;
 (function (Program) {
     Program[Program["Programmed"] = 0] = "Programmed";

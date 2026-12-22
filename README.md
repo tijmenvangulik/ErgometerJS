@@ -229,6 +229,20 @@ the documentation in the properties You must set the multiplex property before c
 ```ts
 performanceMonitor.multiplex=true;
 ```
+
+### Force curve
+
+`powerCurveEvent` gives the force curve of every stroke (an array of force values). By default the PM5 sends it by
+itself after every drive, over its force curve data characteristic (0x003D). Set `powerCurveSource` to csafe to ask
+for the curve with the csafe command `getPowerCurve` after every drive instead (the way it worked before 1.8.2):
+
+```ts
+performanceMonitor.powerCurveSource=ergometer.PowerCurveSource.csafe; //default ergometer.PowerCurveSource.ble
+performanceMonitor.powerCurveEvent.sub(this,(curve : number[])=>{ ... });
+```
+
+It can be changed at any time, also while connected. When the monitor does not have the characteristic (older
+firmware), or in multiplex mode, csafe is used. `powerCurveSourceInUse` tells which source is used.
                                                                                                                  
 to start the connection first start scanning for a device,                                                           
 you should call when the cordova deviceready event is called (or later)  
