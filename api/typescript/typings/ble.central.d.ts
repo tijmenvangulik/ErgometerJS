@@ -49,8 +49,9 @@ declare namespace BLECentralPlugin {
 
         connect(device_id:string, connectCallback: (data: PeripheralDataExtended) => any, disconnectCallback: (error: string|BLEError) => any): void;
 
-        /* Register to be notified when the value of a characteristic changes. */
-        startNotification(device_id: string, service_uuid:string, characteristic_uuid:string, success: (rawData: ArrayBuffer) => any, failure?: (error: string|BLEError) => any): void;
+        /* Register to be notified when the value of a characteristic changes.
+           options (plugin 1.5.0 and later): emitOnRegistered calls success once with "registered" when the notification is on */
+        startNotification(device_id: string, service_uuid:string, characteristic_uuid:string, success: (rawData: ArrayBuffer) => any, failure?: (error: string|BLEError) => any, options?: { emitOnRegistered?: boolean }): void;
 
         startStateNotifications(success: (state: string) => any, failure?: (error: string) => any): void;
     }

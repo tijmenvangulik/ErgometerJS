@@ -261,7 +261,37 @@ async function simulateForceCurve(ergometer, clock, { steps, missing = [], multi
     return { connected: start !== undefined, curves: events, sourceInUse: monitor.powerCurveSourceInUse, csafeRequests: device.written.filter((item) => item.startsWith("0021")).length };
 }
 
-function runScenario(ergometer, clock, name, argument) {
+/**
+ * DriverBleCentral.enableNotification with a fake cordova-plugin-ble-central (the global ble).
+ * plugin: "new" (1.5.0 and later, startNotification has an options parameter) or "old"
+ * events: [{ at, type: "registered" | "data" | "error" }], what the plugin calls back
+ * Returns when the promise is resolved or rejected, and what receive got.
+ */
+async function bleCentralNotification(ergometer, clock, { plugin, events }, setGlobal) {
+    const { setTimeout } = clock.globals;
+    const start = clock.time(), result = { received: [] };
+    const startNotification = (deviceId, service, characteristic, success, failure, options) => {
+        for (const event of events) setTimeout(() => {
+            if (event.type === "error") failure("Characteristic " + characteristic + " not found.");
+            else if (event.type === "registered") { if (options && options.emitOnRegistered) success("registered"); }
+            else success(Uint8Array.from([1, 2]).buffer);
+        }, event.at);
+    };
+    setGlobal("ble", {
+        startNotification: plugin === "new" ? startNotification : function (deviceId, service, characteristic, success, failure) { startNotification(deviceId, service, characteristic, success, failure); }
+    });
+    const driver = new ergometer.bleCentral.DriverBleCentral([]);
+    driver._device = { id: "d2:c7:83:ad:5a:ae" };
+    driver.enableNotification("ce060030", "ce06003d", (data) => result.received.push(Array.from(new Uint8Array(data))))
+        .then(() => { result.resolved = clock.time() - start; }, (error) => { result.rejected = clock.time() - start; result.error = String(error); });
+    let ready = false;
+    setTimeout(() => { ready = true; }, Math.max(3000, ...events.map((event) => event.at)) + 500);
+    await new Promise((resolve) => setImmediate(resolve)); //a promise which is resolved directly, at time 0
+    await clock.run(() => ready, 60 * 1000);
+    return result;
+}
+
+function runScenario(ergometer, clock, name, argument, setGlobal = (key, value) => { globalThis[key] = value; }) {
     const recording = JSON.parse(JSON.stringify(loadRecording()));
     switch (name) {
         case "replay": return replay(ergometer, clock, recording);
@@ -269,6 +299,7 @@ function runScenario(ergometer, clock, name, argument) {
         case "heartRate": return simulateHeartRate(ergometer, clock);
         case "commands": return runCommands(ergometer, argument);
         case "forceCurve": return simulateForceCurve(ergometer, clock, argument);
+        case "bleCentralNotification": return bleCentralNotification(ergometer, clock, argument, setGlobal);
         default: throw new Error("unknown scenario " + name);
     }
 }

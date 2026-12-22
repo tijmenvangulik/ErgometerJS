@@ -4630,12 +4630,14 @@
   var DriverBleCentral_exports = {};
   __export(DriverBleCentral_exports, {
     DriverBleCentral: () => DriverBleCentral,
+    NOTIFICATION_REGISTER_TIMEOUT: () => NOTIFICATION_REGISTER_TIMEOUT,
     available: () => available
   });
   function available() {
     return typeof ble !== "undefined" && typeof ble.connectedPeripheralsWithServices == "function";
   }
   __name(available, "available");
+  var NOTIFICATION_REGISTER_TIMEOUT = 2e3;
   var _DriverBleCentral = class _DriverBleCentral {
     constructor(_scanServices) {
       this._scanServices = _scanServices;
@@ -4685,10 +4687,35 @@
       return ble.withPromises.read(this._device.id, serviceUIID, characteristicUUID);
     }
     enableNotification(serviceUIID, characteristicUUID, receive) {
+      if (ble.startNotification.length < 6) {
+        return new Promise((resolve, reject) => {
+          console.trace("enableNotification " + characteristicUUID);
+          ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
+          resolve();
+        });
+      }
       return new Promise((resolve, reject) => {
         console.trace("enableNotification " + characteristicUUID);
-        ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
-        resolve();
+        var done = false;
+        var finish = /* @__PURE__ */ __name((error) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (typeof error !== "undefined") reject(error);
+          else resolve();
+        }, "finish");
+        var timer = setTimeout(() => finish(), NOTIFICATION_REGISTER_TIMEOUT);
+        ble.startNotification(
+          this._device.id,
+          serviceUIID,
+          characteristicUUID,
+          (data) => {
+            finish();
+            if (data !== "registered") receive(data);
+          },
+          (error) => finish(typeof error === "undefined" ? "enableNotification failed for " + characteristicUUID : error),
+          { emitOnRegistered: true }
+        );
       });
     }
     disableNotification(serviceUIID, characteristicUUID) {

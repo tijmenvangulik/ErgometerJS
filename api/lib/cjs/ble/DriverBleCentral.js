@@ -1,10 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DriverBleCentral = void 0;
+exports.DriverBleCentral = exports.NOTIFICATION_REGISTER_TIMEOUT = void 0;
 exports.available = available;
 function available() {
     return typeof ble !== 'undefined' && typeof ble.connectedPeripheralsWithServices == "function";
 }
+/** @internal how long enableNotification waits for the plugin to confirm the notification, then it goes on as before */
+exports.NOTIFICATION_REGISTER_TIMEOUT = 2000;
 class DriverBleCentral {
     connect(device, disconnectFn) {
         return new Promise((resolve, reject) => {
@@ -57,11 +59,36 @@ class DriverBleCentral {
         return ble.withPromises.read(this._device.id, serviceUIID, characteristicUUID);
     }
     enableNotification(serviceUIID, characteristicUUID, receive) {
+        //plugin 1.5.0 and later have a 6th parameter (options): with emitOnRegistered it tells when the notification is on
+        if (ble.startNotification.length < 6) {
+            //older plugins can not tell when the notification is on, so resolve directly (as it always did)
+            return new Promise((resolve, reject) => {
+                console.trace("enableNotification " + characteristicUUID);
+                ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
+                //console.log("resolved enableNotification"+characteristicUUID);
+                resolve();
+            });
+        }
         return new Promise((resolve, reject) => {
             console.trace("enableNotification " + characteristicUUID);
-            ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
-            //console.log("resolved enableNotification"+characteristicUUID);
-            resolve();
+            var done = false;
+            var finish = (error) => {
+                if (done)
+                    return;
+                done = true;
+                clearTimeout(timer);
+                if (typeof error !== "undefined")
+                    reject(error);
+                else
+                    resolve();
+            };
+            //when the plugin does not confirm in time, go on as before: resolve (an error after this is ignored)
+            var timer = setTimeout(() => finish(), exports.NOTIFICATION_REGISTER_TIMEOUT);
+            ble.startNotification(this._device.id, serviceUIID, characteristicUUID, (data) => {
+                finish(); //registered, or data which also proves it
+                if (data !== "registered")
+                    receive(data);
+            }, (error) => finish(typeof error === "undefined" ? "enableNotification failed for " + characteristicUUID : error), { emitOnRegistered: true });
         });
     }
     disableNotification(serviceUIID, characteristicUUID) {

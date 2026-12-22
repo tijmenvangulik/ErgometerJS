@@ -1,3 +1,5 @@
+- 1.8.3
+  * Cordova (cordova-plugin-ble-central 1.5.0 and later): enabling a notification now waits until the plugin confirms it, so a missing characteristic is reported and the force curve falls back to csafe. Without a confirmation within 2 seconds, and with older plugins, it goes on directly as before.
 - 1.8.2
   * Bluetooth force curve: the `powerCurveEvent` of `PerformanceMonitorBle` now comes from the force curve data characteristic (0x003D) of the PM5 instead of the csafe command `getPowerCurve`. Set `powerCurveSource` to `PowerCurveSource.csafe` for the old way. Falls back to csafe when the monitor does not have the characteristic and in multiplex mode. `powerCurveSourceInUse` tells which one is used.
   * The web bluetooth demo can switch between the two.
