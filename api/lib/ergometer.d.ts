@@ -1,103 +1,370 @@
-/**
- * Created by tijmen on 04/07/2017.
- *
- * queue function calls which returns a promise, converted to typescript
- * needed as work around for web blue tooth, this ensures that only one call is processed at at time
- *
- *
- */
-declare namespace ergometer.utils {
+declare namespace ergometer {
     /**
-     * @return {Object}
+     * Created by tijmen on 28-12-15.
      */
-    /**
-     * It limits concurrently executed promises
-     *
-     * @param {Number} [maxPendingPromises=Infinity] max number of concurrently executed promises
-     * @param {Number} [maxQueuedPromises=Infinity]  max number of queued promises
-     * @constructor
-     *
-     * @example
-     *
-     * var queue = new Queue(1);
-     *
-     * queue.add(function () {
-       *     // resolve of this promise will resume next request
-       *     return downloadTarballFromGithub(url, file);
-       * })
-     * .then(function (file) {
-       *     doStuffWith(file);
-       * });
-     *
-     * queue.add(function () {
-       *     return downloadTarballFromGithub(url, file);
-       * })
-     * // This request will be paused
-     * .then(function (file) {
-       *     doStuffWith(file);
-       * });
-     */
-    interface IPromiseFunction {
-        (...args: any[]): Promise<any | void>;
+    const enum RowingSampleRate {
+        rate1sec = 0,
+        rate500ms = 1,
+        rate250ms = 2,
+        rate100ms = 3
     }
-    class FunctionQueue {
-        /**
-         * @param {*} value
-         * @returns {LocalPromise}
-         */
-        private resolveWith;
-        private maxPendingPromises;
-        private maxQueuedPromises;
-        private pendingPromises;
-        private queue;
-        constructor(maxPendingPromises?: number, maxQueuedPromises?: number);
-        /**
-         * @param {promiseGenerator}  a function which returns a promise
-         * @param {context} the object which is the context where the function is called in
-         * @param  {params} array of parameters for the function
-         * @return {Promise} promise which is resolved when the function is acually called
-         */
-        add(promiseGenerator: IPromiseFunction, context: any, ...params: any[]): Promise<any | void>;
-        /**
-         * Number of simultaneously running promises (which are resolving)
-         *
-         * @return {number}
-         */
-        getPendingLength(): number;
-        /**
-         * Number of queued promises (which are waiting)
-         *
-         * @return {number}
-         */
-        getQueueLength(): number;
-        /**
-         * @returns {boolean} true if first item removed from queue
-         * @private
-         */
-        private _dequeue;
+    const enum ErgmachineType {
+        staticD = 0,
+        staticC = 1,
+        staticA = 2,
+        staticB = 3,
+        staticE = 5,
+        staticDynamic = 8,
+        slidesA = 16,
+        slidesB = 17,
+        slidesC = 18,
+        slidesD = 19,
+        slidesE = 20,
+        slidesDynamic = 32,
+        staticDyno = 64,
+        staticSki = 128,
+        num = 129
+    }
+    const enum WorkoutType {
+        justRowNoSplits = 0,
+        justRowSplits = 1,
+        fixedDistanceNoAplits = 2,
+        fixedDistanceSplits = 3,
+        fixedTimeNoAplits = 4,
+        fixedTimeSplits = 5,
+        fixedTimeInterval = 6,
+        fixedDistanceInterval = 7,
+        variableInterval = 8,
+        variableUndefinedRestInterval = 9,
+        fixedCalorie = 10,
+        fixedWattMinutes = 11
+    }
+    const enum ScreenType {
+        None = 0,
+        Workout = 1,
+        Race = 2,
+        Csave = 3,
+        Diagnostic = 4,
+        Manufacturing = 5
+    }
+    const enum ScreenValue {
+        None = /**< None value (0). */ 0,/**< None value (0). */
+        PrepareToRowWorkout = /**< Prepare to workout type (1). */ 1,/**< Prepare to workout type (1). */
+        TerminateWorkout = /**< Terminate workout type (2). */ 2,/**< Terminate workout type (2). */
+        RearmWorkout = /**< Rearm workout type (3). */ 3,/**< Rearm workout type (3). */
+        RefreshLogCard = /**< Refresh local copies of logcard structures(4). */ 4,/**< Refresh local copies of logcard structures(4). */
+        PrepareToRaceStart = /**< Prepare to race start (5). */ 5,/**< Prepare to race start (5). */
+        GoToMainScreen = /**< Goto to main screen (6). */ 6,/**< Goto to main screen (6). */
+        LogCardBusyWarning = /**< Log device busy warning (7). */ 7,/**< Log device busy warning (7). */
+        LogCardSelectUser = /**< Log device select user (8). */ 8,/**< Log device select user (8). */
+        ResetRaceParams = /**< Reset race parameters (9). */ 9,/**< Reset race parameters (9). */
+        CableTestSlave = /**< Cable test slave indication(10). */ 10,/**< Cable test slave indication(10). */
+        FishGame = /**< Fish game (11). */ 11,/**< Fish game (11). */
+        DisplayParticipantInfo = /**< Display participant info (12). */ 12,/**< Display participant info (12). */
+        DisplayParticipantInfoConfirm = /**< Display participant info w/ confirmation (13). */ 13,/**< Display participant info w/ confirmation (13). */
+        ChangeDisplayTypeTarget = 20,/**< Display type set to target (20). */
+        ChangeDisplayTypeStandard = /**< Display type set to standard (21). */ 21,/**< Display type set to standard (21). */
+        ChangeDisplayTypeForceVelocity = /**< Display type set to forcevelocity (22). */ 22,/**< Display type set to forcevelocity (22). */
+        ChangeDisplayTypePaceBoat = /**< Display type set to Paceboat (23). */ 23,/**< Display type set to Paceboat (23). */
+        ChangeDisplayTypePerStroke = /**< Display type set to perstroke (24). */ 24,/**< Display type set to perstroke (24). */
+        ChangeDisplayTypeSimple = /**< Display type set to simple (25). */ 25,/**< Display type set to simple (25). */
+        ChangeUnitsTypeTimeMeters = 30,/**< Units type set to timemeters (30). */
+        ChangeUnitsTypePace = /**< Units type set to pace (31). */ 31,/**< Units type set to pace (31). */
+        ChangeUnitsTypeWatts = /**< Units type set to watts (32). */ 32,/**< Units type set to watts (32). */
+        ChangeUnitsTypeCaloricBurnRate = /**< Units type set to caloric burn rate(33). */ 33,/**< Units type set to caloric burn rate(33). */
+        TargetGameBasic = /**< Basic target game (34). */ 34,/**< Basic target game (34). */
+        TargetGameAdvanced = /**< Advanced target game (35). */ 35,/**< Advanced target game (35). */
+        DartGame = /**< Dart game (36). */ 36,/**< Dart game (36). */
+        GoToUsbWaitReady = /**< USB wait ready (37). */ 37,/**< USB wait ready (37). */
+        TachCableTestDisable = /**< Tach cable test disable (38). */ 38,/**< Tach cable test disable (38). */
+        TachSimDisable = /**< Tach simulator disable (39). */ 39,/**< Tach simulator disable (39). */
+        TachSimEnableRate1 = /**< Tach simulator enable, rate = 1:12 (40). */ 40,/**< Tach simulator enable, rate = 1:12 (40). */
+        TachSimEnableRate2 = /**< Tach simulator enable, rate = 1:35 (41). */ 41,/**< Tach simulator enable, rate = 1:35 (41). */
+        TachSimEnableRate3 = /**< Tach simulator enable, rate = 1:42 (42). */ 42,/**< Tach simulator enable, rate = 1:42 (42). */
+        TachSimEnableRate4 = /**< Tach simulator enable, rate = 3:04 (43). */ 43,/**< Tach simulator enable, rate = 3:04 (43). */
+        TachSimEnableRate5 = /**< Tach simulator enable, rate = 3:14 (44). */ 44,/**< Tach simulator enable, rate = 3:14 (44). */
+        TachCableTestEnable = /**< Tach cable test enable (45). */ 45,/**< Tach cable test enable (45). */
+        ChangeUnitsTypeCalories = /**< Units type set to calories(46). */ 46,/**< Units type set to calories(46). */
+        ScreenRedraw = 255 /**< Screen redraw (255). */
+    }
+    /** screen values for screen type Csave (the CSAFE screen type), spec OBJ_SCREENVALUECSAFE_T */
+    const enum ScreenValueCsafe {
+        None = 0,
+        UserId = 1,/**< Enter user ID (1). */
+        PrepareToRowWorkout = 2,/**< Prepare to workout (2). */
+        GoToMainScreen = 3,/**< Goto to main screen (3). */
+        Custom = 4,/**< Goto custom screen (4), shows the text of setDisplayString. */
+        RaceChannelOpen = 250,
+        RaceChannelClose = 251,
+        ScreenRedraw = 255
+    }
+    const enum IntervalType {
+        time = 0,
+        distance = 1,
+        rest = 2,
+        timertUndefined = 3,
+        distanceRestUndefined = 4,
+        restUndefined = 5,
+        calories = 6,
+        calRestUndefined = 7,
+        wattMinute = 8,
+        wattMinuteRestUndefined = 9,
+        none = 255
+    }
+    const enum WorkoutState {
+        waitToBegin = 0,
+        workoutRow = 1,
+        countDownPause = 2,
+        intervalRest = 3,
+        intervalWorktime = 4,
+        intervalWorkDistance = 5,
+        intervalRestEndToWorkTime = 6,
+        intervalRestEndToWorkDistance = 7,
+        intervalWorktimeTorest = 8,
+        intervalWorkDistanceToEest = 9,
+        workoutEnd = 10,
+        terminate = 11,
+        workoutLogged = 12,
+        rearm = 13
+    }
+    const enum RowingState {
+        inactive = 0,
+        active = 1
+    }
+    const enum StrokeState {
+        waitingForWheelToReachMinSpeedState = 0,
+        waitingForWheelToAccelerateState = 1,
+        drivingState = 2,
+        dwellingAfterDriveState = 3,
+        recoveryState = 4
+    }
+    const enum WorkoutDurationType {
+        time = 0,
+        calories = 64,
+        wattMin = 96,
+        distance = 128,
+        watts = 192
+    }
+    const enum SampleRate {
+        rate1sec = 0,
+        rate500ms = 1,//default
+        rate250ms = 2,
+        rate100ms = 3
+    }
+    const enum Program {
+        Programmed = 0,
+        StandardList1 = 1,
+        StandardList2 = 2,
+        StandardList3 = 3,
+        StandardList4 = 4,
+        StandardList5 = 5,
+        CustomList1 = 6,
+        CustomList2 = 7,
+        CustomList3 = 8,
+        CustomList4 = 9,
+        CustomList5 = 10,
+        FavoritesList1 = 11,
+        FavoritesList2 = 12,
+        FavoritesList3 = 13,
+        FavoritesList4 = 14,
+        FavoritesList5 = 15
+    }
+    const enum Unit {
+        distanceMile = 1,
+        distanceMile1 = 2,
+        distanceMile2 = 3,
+        distanceMile3 = 4,
+        distanceFeet = 5,
+        distanceInch = 6,
+        weightLbs = 7,
+        weightLbs1 = 8,
+        distanceFeet10 = 10,
+        speedMilePerHour = 16,
+        speedMilePerHour1 = 17,
+        speedMilePerHour2 = 18,
+        speedFeetPerMinute = 19,
+        distanceKm = 33,
+        distanceKm1 = 34,
+        distanceKm2 = 35,
+        distanceMeter = 36,
+        distanceMeter1 = 37,
+        distance_cm = 38,
+        weightKg = 39,
+        weightKg1 = 40,
+        speedKmPerHour = 48,
+        speedKmPerHour1 = 49,
+        speedKmPerHour2 = 50,
+        speedMeterPerMinute = 51,
+        paceMinutePermile = 55,
+        paceMinutePerkm = 56,
+        paceSecondsPerkm = 57,
+        paceSecondsPermile = 58,
+        distanceFloors = 65,
+        distanceFloors1 = 66,
+        distanceSteps = 67,
+        distanceRevs = 68,
+        distanceStrides = 69,
+        distanceStrokes = 70,
+        miscBeats = 71,
+        energyCalories = 72,
+        gradePercent = 74,
+        gradePercent2 = 75,
+        gradePercent1 = 76,
+        cadenceFloorsPerMinute1 = 79,
+        cadenceFloorsPerMinute = 80,
+        cadenceStepsPerMinute = 81,
+        cadenceRevsPerMinute = 82,
+        cadenceStridesPerMinute = 83,
+        cadenceStrokesPerMinute = 84,
+        miscBeatsPerMinute = 85,
+        burnCaloriesPerMinute = 86,
+        burnCaloriesPerHour = 87,
+        powerWatts = 88,
+        energyInchlb = 90,
+        energyFootlb = 91,
+        energyNm = 92
+    }
+    interface RowingGeneralStatus {
+        elapsedTime: number;
+        distance: number;
+        workoutType: WorkoutType;
+        intervalType: IntervalType;
+        workoutState: WorkoutState;
+        rowingState: RowingState;
+        strokeState: StrokeState;
+        totalWorkDistance: number;
+        workoutDuration: number;
+        workoutDurationType: WorkoutDurationType;
+        dragFactor: number;
+    }
+    interface RowingAdditionalStatus1 {
+        elapsedTime: number;
+        speed: number;
+        strokeRate: number;
+        heartRate: number;
+        currentPace: number;
+        averagePace: number;
+        restDistance: number;
+        restTime: number;
+        averagePower: number;
+    }
+    interface RowingAdditionalStatus2 {
+        elapsedTime: number;
+        intervalCount: number;
+        averagePower: number;
+        totalCalories: number;
+        splitAveragePace: number;
+        splitAveragePower: number;
+        splitAverageCalories: number;
+        lastSplitTime: number;
+        lastSplitDistance: number;
+    }
+    interface RowingStrokeData {
+        elapsedTime: number;
+        distance: number;
+        driveLength: number;
+        driveTime: number;
+        strokeRecoveryTime: number;
+        strokeDistance: number;
+        peakDriveForce: number;
+        averageDriveForce: number;
+        workPerStroke: number;
+        strokeCount: number;
+    }
+    interface RowingAdditionalStrokeData {
+        elapsedTime: number;
+        strokePower: number;
+        strokeCalories: number;
+        strokeCount: number;
+        projectedWorkTime: number;
+        projectedWorkDistance: number;
+        workPerStroke: number;
+    }
+    interface RowingSplitIntervalData {
+        elapsedTime: number;
+        distance: number;
+        intervalTime: number;
+        intervalDistance: number;
+        intervalRestTime: number;
+        intervalRestDistance: number;
+        intervalType: IntervalType;
+        intervalNumber: number;
+    }
+    interface RowingAdditionalSplitIntervalData {
+        elapsedTime: number;
+        intervalAverageStrokeRate: number;
+        intervalWorkHeartrate: number;
+        intervalRestHeartrate: number;
+        intervalAveragePace: number;
+        intervalTotalCalories: number;
+        intervalAverageCalories: number;
+        intervalSpeed: number;
+        intervalPower: number;
+        splitAverageDragFactor: number;
+        intervalNumber: number;
+    }
+    interface WorkoutSummaryData {
+        logEntryDate: number;
+        logEntryTime: number;
+        elapsedTime: number;
+        distance: number;
+        averageStrokeRate: number;
+        endingHeartrate: number;
+        averageHeartrate: number;
+        minHeartrate: number;
+        maxHeartrate: number;
+        dragFactorAverage: number;
+        recoveryHeartRate: number;
+        workoutType: WorkoutType;
+        averagePace: number;
+    }
+    interface AdditionalWorkoutSummaryData {
+        logEntryDate: number;
+        logEntryTime: number;
+        intervalType: IntervalType;
+        intervalSize: number;
+        intervalCount: number;
+        totalCalories: number;
+        watts: number;
+        totalRestDistance: number;
+        intervalRestTime: number;
+        averageCalories: number;
+    }
+    interface AdditionalWorkoutSummaryData2 {
+        logEntryDate: number;
+        logEntryTime: number;
+        averagePace: number;
+        gameIdentifier: number;
+        gameScore: number;
+        ergMachineType: ErgmachineType;
+    }
+    interface HeartRateBeltInformation {
+        manufacturerId: number;
+        deviceType: number;
+        beltId: number;
     }
 }
-/**
- *
- * Created by tijmen on 01-06-15.
- *
- * License:
- *
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 declare namespace ergometer.pubSub {
+    /**
+     *
+     * Created by tijmen on 01-06-15.
+     *
+     * License:
+     *
+     * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
+     *
+     * Licensed under the Apache License, Version 2.0 (the "License");
+     * you may not use this file except in compliance with the License.
+     * You may obtain a copy of the License at
+     *
+     * http://www.apache.org/licenses/LICENSE-2.0
+     *
+     * Unless required by applicable law or agreed to in writing, software
+     * distributed under the License is distributed on an "AS IS" BASIS,
+     * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     * See the License for the specific language governing permissions and
+     * limitations under the License.
+     */
     interface ISubscription {
         (...args: any[]): void;
     }
@@ -133,29 +400,6 @@ declare namespace ergometer.pubSub {
         registerChangedEvent(func: ISubscriptionChanged): void;
     }
 }
-/**
- * Concept 2 ergometer Performance Monitor api for Cordova
- *
- * This will will work with the PM5
- *
- * Created by tijmen on 01-06-15.
- * License:
- *
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 declare namespace ergometer {
     interface ErrorHandler {
         (e: any): void;
@@ -243,314 +487,12 @@ declare namespace ergometer {
         protected changeConnectionState(value: MonitorConnectionState): void;
     }
 }
-/**
- * Created by tijmen on 01-02-16.
- */
-declare namespace ergometer.ble {
-    interface IDevice {
-        address: string;
-        name: string;
-        rssi: number;
-        _internalDevice: any;
-    }
-    interface IFoundFunc {
-        (device: IDevice): void;
-    }
-    interface IDriver {
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): void;
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-/**
- * Created by tijmen on 01-02-16.
- */
-declare namespace ergometer.ble {
-    class DriverBleat implements IDriver {
-        private _device;
-        private getCharacteristic;
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): Promise<void>;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-/**
- * Created by tijmen on 03/04/2017.
- */
-/**
- * Created by tijmen on 01-02-16.
- *
- * see simpleBLE.d.ts for the definitions of the simpleBLE
- * It assumes that there simple ble is already imported as a var named simpleBLE
- *
- */
-declare namespace ergometer.ble {
-    class DriverSimpleBLE implements IDriver {
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): Promise<void>;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-declare namespace bleCentral {
-    function available(): boolean;
-    class DriverBleCentral implements ergometer.ble.IDriver {
-        private _scanServices;
-        private _device;
-        connect(device: ergometer.ble.IDevice, disconnectFn: () => void): Promise<void>;
-        constructor(_scanServices: string[]);
-        disconnect(): void;
-        startScan(foundFn?: ergometer.ble.IFoundFunc, retry?: boolean): Promise<void>;
-        stopScan(): Promise<void>;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-/**
- * Created by tijmen on 17-07-16.
- */
-/**
- * Created by tijmen on 01-02-16.
- */
-declare namespace ergometer.ble {
-    function hasWebBlueTooth(): boolean;
-    class DriverWebBlueTooth implements IDriver {
-        private _performanceMonitor;
-        private _scanServices;
-        private _scanOptionalServices;
-        private _device;
-        private _server;
-        private _disconnectFn;
-        private _listenerMap;
-        private _listerCharacteristicMap;
-        constructor(_performanceMonitor: MonitorBase, _scanServices: string[], _scanOptionalServices: string[]);
-        private getCharacteristic;
-        private onDisconnected;
-        private clearConnectionVars;
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): Promise<void>;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        private onCharacteristicValueChanged;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-/**
- * Created by tijmen on 16-02-16.
- */
-declare namespace ergometer.ble {
-    interface IRecordDevice {
-        address: string;
-        name: string;
-        rssi: number;
-    }
-    interface IRecordCharacteristic {
-        serviceUIID: string;
-        characteristicUUID: string;
-        data?: string;
-    }
-    enum RecordingEventType {
-        startScan = 0,
-        scanFoundFn = 1,
-        stopScan = 2,
-        connect = 3,
-        disconnectFn = 4,
-        disconnect = 5,
-        writeCharacteristic = 6,
-        readCharacteristic = 7,
-        enableNotification = 8,
-        notificationReceived = 9,
-        disableNotification = 10
-    }
-    interface IRecordingItem {
-        timeStamp: number;
-        eventType: string;
-        timeStampReturn?: number;
-        data?: IRecordCharacteristic | IRecordDevice;
-        error?: any;
-    }
-    class RecordingDriver implements IDriver {
-        private _realDriver;
-        private _startTime;
-        private _events;
-        _performanceMonitor: MonitorBase;
-        constructor(performanceMonitor: MonitorBase, realDriver: IDriver);
-        protected getRelativeTime(): number;
-        addRecording(eventType: RecordingEventType, data?: IRecordCharacteristic | IRecordDevice): IRecordingItem;
-        get events(): ergometer.ble.IRecordingItem[];
-        set events(value: ergometer.ble.IRecordingItem[]);
-        clear(): void;
-        startRecording(): void;
-        protected recordResolveFunc(resolve: () => void, rec: IRecordingItem): () => void;
-        protected recordResolveBufferFunc(resolve: (data: ArrayBuffer) => void, rec: IRecordingItem): (data: ArrayBuffer) => void;
-        protected recordErrorFunc(reject: (e: any) => void, rec: IRecordingItem): (e: any) => void;
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): void;
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-/**
- * Created by tijmen on 18-02-16.
- */
-declare namespace ergometer.ble {
-    interface CallBackEvent extends IRecordingItem {
-        resolve?: (e?: any) => void;
-        reject?: (e: any) => void;
-    }
-    class ReplayDriver implements IDriver {
-        private _realDriver;
-        private _events;
-        private _eventCallBackMethods;
-        private _eventCallbacks;
-        private _playing;
-        private _eventIndex;
-        private _startTime;
-        private _checkQueueTimerId;
-        private _performanceMonitor;
-        protected getRelativeTime(): number;
-        constructor(performanceMonitor: MonitorBase, realDriver: IDriver);
-        get events(): ergometer.ble.IRecordingItem[];
-        protected isCallBack(eventType: RecordingEventType): boolean;
-        protected isSameEvent(event1: IRecordingItem, event2: IRecordingItem): boolean;
-        protected runEvent(event: IRecordingItem, queuedEvent: CallBackEvent): void;
-        protected runTimedEvent(event: IRecordingItem, queuedEvent: CallBackEvent): void;
-        protected removeEvent(i: number): void;
-        protected checkQueue(): void;
-        protected checkAllEventsProcessd(): boolean;
-        protected timeNextCheck(timeStamp?: number): void;
-        protected addEvent(eventType: RecordingEventType, isMethod: boolean, resolve?: (e?: any) => void, reject?: (e: any) => void, serviceUIID?: string, characteristicUUID?: string): void;
-        replay(events: IRecordingItem[]): void;
-        get playing(): boolean;
-        set playing(value: boolean);
-        startScan(foundFn?: IFoundFunc): Promise<void>;
-        stopScan(): void;
-        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
-        disconnect(): void;
-        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
-        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
-        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
-        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
-    }
-}
-declare namespace ergometer.usb {
-    const USB_CSAVE_SIZE = 120;
-    const WRITE_BUF_SIZE = 121;
-    const REPORT_TYPE = 2;
-    const CONCEPT2_VENDOR_ID = 6052;
-}
-declare namespace ergometer.usb {
-    type DisconnectFunc = () => void;
-    type Devices = IDevice[];
-    interface IDevice {
-        readonly vendorId: number;
-        readonly productId: number;
-        readonly productName: string;
-        readonly serialNumber: string;
-        open(disconnect: () => void, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
-        close(): Promise<void>;
-        sendData(data: ArrayBuffer): Promise<void>;
-    }
-    interface IDriver {
-        requestDevics(): Promise<Devices>;
-    }
-}
-declare namespace ergometer.usb {
-    class DeviceNodeHid implements IDevice {
-        private _disconnect;
-        private _onError;
-        private _deviceInfo;
-        private _hid;
-        vendorId: number;
-        productId: number;
-        productName: string;
-        serialNumber: string;
-        constructor(deviceInfo: any);
-        callError(err: any): void;
-        private _receiveData;
-        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
-        close(): Promise<void>;
-        sendData(data: ArrayBuffer): Promise<void>;
-        readData(): void;
-    }
-    class DriverNodeHid implements IDriver {
-        requestDevics(): Promise<Devices>;
-    }
-}
-declare namespace ergometer.usb {
-    class DeviceWebHid implements IDevice {
-        private _disconnect;
-        private _onError;
-        private _deviceInfo;
-        vendorId: number;
-        productId: number;
-        productName: string;
-        serialNumber: string;
-        constructor(deviceInfo: any);
-        callError(err: any): void;
-        private disconnected;
-        private received;
-        private _receiveData;
-        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
-        private detachDisconnect;
-        close(): Promise<void>;
-        sendData(data: ArrayBuffer): Promise<void>;
-        private receivedReport;
-    }
-    class DriverWebHid implements IDriver {
-        requestDevics(): Promise<Devices>;
-    }
-}
-declare namespace ergometer.usb {
-    class DeviceCordovaHid implements IDevice {
-        private _device;
-        private _disconnect;
-        private _onError;
-        vendorId: number;
-        productId: number;
-        productName: string;
-        serialNumber: string;
-        constructor(device: any);
-        callError(err: any): void;
-        private disconnected;
-        private _receiveData;
-        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
-        close(): Promise<void>;
-        sendData(data: ArrayBuffer): Promise<void>;
-    }
-    class DriverCordovaHid implements IDriver {
-        requestDevics(): Promise<Devices>;
-    }
-}
-/**
- * Created by tijmen on 16-01-16.
- *
- * translation of concept 2 csafe.h to typescript version  9/16/08 10:51a
- */
 declare namespace ergometer.csafe.defs {
+    /**
+     * Created by tijmen on 16-01-16.
+     *
+     * translation of concept 2 csafe.h to typescript version  9/16/08 10:51a
+     */
     const EXT_FRAME_START_BYTE = 240;
     const FRAME_START_BYTE = 241;
     const FRAME_END_BYTE = 242;
@@ -1030,14 +972,85 @@ declare namespace ergometer.csafe.defs {
     const DEFAULT_STATUSUPDATE_INTERVAL = 256;
     const DEFAULT_CMDUPLIST_INTERVAL = 256;
 }
-/**
- * Created by tijmen on 19-01-16.
- *
- * Extensible frame work so you can add your own csafe commands to the buffer
- *
- * this is the core, you do not have to change this code.
- *
- */
+declare namespace ergometer.utils {
+    /**
+     * Created by tijmen on 04/07/2017.
+     *
+     * queue function calls which returns a promise, converted to typescript
+     * needed as work around for web blue tooth, this ensures that only one call is processed at at time
+     *
+     *
+     */
+    /**
+     * @return {Object}
+     */
+    /**
+     * It limits concurrently executed promises
+     *
+     * @param {Number} [maxPendingPromises=Infinity] max number of concurrently executed promises
+     * @param {Number} [maxQueuedPromises=Infinity]  max number of queued promises
+     * @constructor
+     *
+     * @example
+     *
+     * var queue = new Queue(1);
+     *
+     * queue.add(function () {
+       *     // resolve of this promise will resume next request
+       *     return downloadTarballFromGithub(url, file);
+       * })
+     * .then(function (file) {
+       *     doStuffWith(file);
+       * });
+     *
+     * queue.add(function () {
+       *     return downloadTarballFromGithub(url, file);
+       * })
+     * // This request will be paused
+     * .then(function (file) {
+       *     doStuffWith(file);
+       * });
+     */
+    interface IPromiseFunction {
+        (...args: any[]): Promise<any | void>;
+    }
+    class FunctionQueue {
+        /**
+         * @param {*} value
+         * @returns {LocalPromise}
+         */
+        private resolveWith;
+        private maxPendingPromises;
+        private maxQueuedPromises;
+        private pendingPromises;
+        private queue;
+        constructor(maxPendingPromises?: number, maxQueuedPromises?: number);
+        /**
+         * @param {promiseGenerator}  a function which returns a promise
+         * @param {context} the object which is the context where the function is called in
+         * @param  {params} array of parameters for the function
+         * @return {Promise} promise which is resolved when the function is acually called
+         */
+        add(promiseGenerator: IPromiseFunction, context: any, ...params: any[]): Promise<any | void>;
+        /**
+         * Number of simultaneously running promises (which are resolving)
+         *
+         * @return {number}
+         */
+        getPendingLength(): number;
+        /**
+         * Number of queued promises (which are waiting)
+         *
+         * @return {number}
+         */
+        getQueueLength(): number;
+        /**
+         * @returns {boolean} true if first item removed from queue
+         * @private
+         */
+        private _dequeue;
+    }
+}
 declare namespace ergometer.csafe {
     const enum SlaveState {
         ERROR = 0,
@@ -1078,9 +1091,9 @@ declare namespace ergometer.csafe {
         send(success?: () => void, error?: ErrorHandler): Promise<void>;
     }
     interface IResponseBuffer {
-        monitorStatus: ergometer.csafe.SlaveState;
-        prevFrameState: ergometer.csafe.PrevFrameState;
-        commands: csafe.IRawCommand[];
+        monitorStatus: SlaveState;
+        prevFrameState: PrevFrameState;
+        commands: IRawCommand[];
     }
     interface ICommand {
         (buffer: IBuffer, monitor: PerformanceMonitorBase): void;
@@ -1112,385 +1125,19 @@ declare namespace ergometer.csafe {
     function uint32ToBytesMSB(value: number): number[];
     /** a 2 byte value as an array of bytes, most significant byte first */
     function uint16ToBytesMSB(value: number): number[];
-}
-/**
- * Created by tijmen on 19-01-16.
- *
- * Extensible frame work so you can add your own csafe commands to the buffer
- *
- */
-declare namespace ergometer.csafe {
-    interface ICommandStrokeState extends ICommandParamsBase {
-        onDataReceived: (state: StrokeState) => void;
-    }
-    interface IBuffer {
-        getStrokeState(params: ICommandStrokeState): IBuffer;
-    }
-    interface ICommandDragFactor extends ICommandParamsBase {
-        onDataReceived: (state: number) => void;
-    }
-    interface IBuffer {
-        getDragFactor(params: ICommandDragFactor): IBuffer;
-    }
-    interface ICommandWorkDistance extends ICommandParamsBase {
+    interface ICommandGetAvgHeartRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getWorkDistance(params: ICommandWorkDistance): IBuffer;
+        /** average heart rate in beats per minute */
+        getAvgHeartRate(params: ICommandGetAvgHeartRate): IBuffer;
     }
-    interface ICommandWorkTime extends ICommandParamsBase {
+    interface ICommandGetEndingAvgHeartRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getWorkTime(params: ICommandWorkTime): IBuffer;
-    }
-    interface ICommandPowerCurve {
-        onDataReceived: (curve: number[]) => void;
-        onError?: ErrorHandler;
-    }
-    interface IBuffer {
-        getPowerCurve(params: ICommandPowerCurve): IBuffer;
-    }
-    interface ICommandStrokeStats {
-        onDataReceived: (strokeDistance: number, driveTime: number, strokeRecoveryTime: number, strokeCount: number) => void;
-        onError?: ErrorHandler;
-    }
-    interface IBuffer {
-        getStrokeStats(params: ICommandStrokeStats): IBuffer;
-    }
-    interface ICommandGetWorkoutType extends ICommandParamsBase {
-        onDataReceived: (value: WorkoutType) => void;
-    }
-    interface IBuffer {
-        getWorkoutType(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetWorkoutState extends ICommandParamsBase {
-        onDataReceived: (value: WorkoutState) => void;
-    }
-    interface IBuffer {
-        getWorkoutState(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetWorkoutIntervalCount extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getWorkoutIntervalCount(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetWorkoutIntervalType extends ICommandParamsBase {
-        onDataReceived: (value: IntervalType) => void;
-    }
-    interface IBuffer {
-        getWorkoutIntervalType(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetWorkoutIntervalRestTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getWorkoutIntervalRestTime(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetWork extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getWork(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandProgramParams extends ICommandParamsBase {
-        value: Program;
-    }
-    interface IBuffer {
-        setProgram(params: ICommandProgramParams): IBuffer;
-    }
-    interface ICommandTimeParams extends ICommandParamsBase {
-        hour: number;
-        minute: number;
-        second: number;
-    }
-    interface IBuffer {
-        setTime(params: ICommandTimeParams): IBuffer;
-    }
-    interface ICommandDateParams extends ICommandParamsBase {
-        year: number;
-        month: number;
-        day: number;
-    }
-    interface IBuffer {
-        setDate(params: ICommandDateParams): IBuffer;
-    }
-    interface IBuffer {
-        setTimeout(params: ICommandSetStandardValue): IBuffer;
-    }
-    interface IBuffer {
-        setWork(params: ICommandTimeParams): IBuffer;
-    }
-    interface ICommandDistanceParams extends ICommandSetStandardValue {
-        unit: Unit;
-    }
-    interface IBuffer {
-        setDistance(params: ICommandDistanceParams): IBuffer;
-    }
-    interface IBuffer {
-        setTotalCalories(params: ICommandSetStandardValue): IBuffer;
-    }
-    interface ICommandPowerParams extends ICommandSetStandardValue {
-        unit: Unit;
-    }
-    interface IBuffer {
-        setPower(params: ICommandPowerParams): IBuffer;
-    }
-}
-/**
- * Created by tijmen on 19-01-16.
- *
- * Extensible frame work so you can add your own csafe commands to the buffer
- *
- */
-declare namespace ergometer.csafe {
-    interface IVersion {
-        ManufacturerId: number;
-        CID: number;
-        Model: number;
-        HardwareVersion: number;
-        FirmwareVersion: number;
-    }
-    interface ICommandGetVersion extends ICommandParamsBase {
-        onDataReceived: (version: IVersion) => void;
-    }
-    interface IBuffer {
-        getVersion(params: ICommandGetVersion): IBuffer;
-    }
-    interface IDistance {
-        value: number;
-        unit: Unit;
-    }
-    interface ICommandGetDistance extends ICommandParamsBase {
-        onDataReceived: (version: IDistance) => void;
-    }
-    interface IBuffer {
-        getDistance(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetPace extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getPace(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetPower extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getPower(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetCadence extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getCadence(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetHorizontal extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getHorizontal(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetCalories extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getCalories(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandHeartRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getHeartRate(params: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetStatus extends ICommandParamsBase {
-        onDataReceived: (state: SlaveState) => void;
-    }
-    interface IBuffer {
-        /** the public csafe state of the monitor (ready, idle, in use, finished ...) */
-        getStatus(params: ICommandGetStatus): IBuffer;
-    }
-    interface IBuffer {
-        /** reset the public csafe state machine */
-        reset(params?: ICommandParamsBase): IBuffer;
-        goIdle(params?: ICommandParamsBase): IBuffer;
-        goHaveId(params?: ICommandParamsBase): IBuffer;
-        goInUse(params?: ICommandParamsBase): IBuffer;
-        goFinished(params?: ICommandParamsBase): IBuffer;
-        goReady(params?: ICommandParamsBase): IBuffer;
-        badId(params?: ICommandParamsBase): IBuffer;
-    }
-    interface ICommandGetUserId extends ICommandParamsBase {
-        onDataReceived: (value: string) => void;
-    }
-    interface IBuffer {
-        /** the user id as ascii digits (number of digits depends on the id digits configuration) */
-        getUserId(params: ICommandGetUserId): IBuffer;
-    }
-    interface ICommandGetUnits extends ICommandParamsBase {
-        onDataReceived: (value: Unit) => void;
-    }
-    interface IBuffer {
-        getUnits(params: ICommandGetUnits): IBuffer;
-    }
-    interface ICommandGetSerialNumber extends ICommandParamsBase {
-        onDataReceived: (value: string) => void;
-    }
-    interface IBuffer {
-        /** the 9 digit serial number of the monitor */
-        getSerialNumber(params: ICommandGetSerialNumber): IBuffer;
-    }
-    interface ICommandGetOdometer extends ICommandParamsBase {
-        onDataReceived: (value: IDistance) => void;
-    }
-    interface IBuffer {
-        /** the total distance the machine has done during its life time */
-        getOdometer(params: ICommandGetOdometer): IBuffer;
-    }
-    interface ICommandGetErrorCode extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        getErrorCode(params: ICommandGetErrorCode): IBuffer;
-    }
-    interface ICommandGetProgram extends ICommandParamsBase {
-        onDataReceived: (value: Program) => void;
-    }
-    interface IBuffer {
-        /** the programmed or pre-stored workout number */
-        getProgram(params: ICommandGetProgram): IBuffer;
-    }
-    interface IUserInfo {
-        weight: number;
-        weightUnit: Unit;
-        age: number;
-        gender: number;
-    }
-    interface ICommandGetUserInfo extends ICommandParamsBase {
-        onDataReceived: (value: IUserInfo) => void;
-    }
-    interface IBuffer {
-        getUserInfo(params: ICommandGetUserInfo): IBuffer;
-    }
-}
-declare namespace ergometer.csafe {
-    interface ICommandSetWorkoutTypeParams extends ICommandParamsBase {
-        value: WorkoutType;
-    }
-    interface IBuffer {
-        setWorkoutType(params: ICommandSetWorkoutTypeParams): IBuffer;
-    }
-    interface ICommandSetWorkoutDurationParams extends ICommandParamsBase {
-        durationType: WorkoutDurationType;
-        value: number;
-    }
-    interface IBuffer {
-        setWorkoutDuration(params: ICommandSetWorkoutDurationParams): IBuffer;
-    }
-    interface ICommandsetRestDurationParams extends ICommandParamsBase {
-        value: number;
-    }
-    interface IBuffer {
-        setRestDuration(params: ICommandsetRestDurationParams): IBuffer;
-    }
-    interface ICommandSetSplitDurationParams extends ICommandParamsBase {
-        durationType: WorkoutDurationType;
-        value: number;
-    }
-    interface IBuffer {
-        setSplitDuration(params: ICommandSetSplitDurationParams): IBuffer;
-    }
-    interface ICommandSetTargetPaceTimeParams extends ICommandParamsBase {
-        value: number;
-    }
-    interface IBuffer {
-        setTargetPaceTime(params: ICommandSetTargetPaceTimeParams): IBuffer;
-    }
-    interface ICommandSetScreenStateParams extends ICommandParamsBase {
-        screenType: ScreenType;
-        /** ScreenValue for screen type Workout, ScreenValueCsafe for screen type Csave */
-        value: ScreenValue | ScreenValueCsafe;
-    }
-    interface IBuffer {
-        setScreenState(params: ICommandSetScreenStateParams): IBuffer;
-    }
-    interface ICommandsetConfigureWorkoutParams extends ICommandParamsBase {
-        programmingMode: boolean;
-    }
-    interface IBuffer {
-        setConfigureWorkout(params: ICommandsetConfigureWorkoutParams): IBuffer;
-    }
-    interface ICommandsetTargetAverageWattParams extends ICommandParamsBase {
-        value: number;
-    }
-    interface IBuffer {
-        setTargetAverageWatt(params: ICommandsetTargetAverageWattParams): IBuffer;
-    }
-    interface ICommandssTargetCaloriesPerHourParams extends ICommandParamsBase {
-        value: number;
-    }
-    interface IBuffer {
-        setTargetCaloriesPerHour(params: ICommandssTargetCaloriesPerHourParams): IBuffer;
-    }
-    interface ICommandsIntervalTypeParams extends ICommandParamsBase {
-        value: IntervalType;
-    }
-    interface IBuffer {
-        setIntervalType(params: ICommandsIntervalTypeParams): IBuffer;
-    }
-    interface ICommandsWorkoutIntervalCountParams extends ICommandParamsBase {
-        value: number;
-    }
-    interface IBuffer {
-        setWorkoutIntervalCount(params: ICommandsWorkoutIntervalCountParams): IBuffer;
-    }
-    interface ICommandGetHardwareAddressParams extends ICommandParamsBase {
-        onDataReceived: (hwAddress: number[]) => void;
-    }
-    interface IBuffer {
-        getHardwareAddress(params: ICommandGetHardwareAddressParams): IBuffer;
-    }
-    interface ICommandSetAuthenticationPasswordParams extends ICommandParamsBase {
-        hwAddress: number[];
-        password: number[];
-        onDataReceived?: (result: number) => void;
-    }
-    interface IBuffer {
-        setAuthenticationPassword(params: ICommandSetAuthenticationPasswordParams): IBuffer;
-    }
-    interface ICommandGetFirmwareVersion extends ICommandParamsBase {
-        onDataReceived: (value: string) => void;
-    }
-    interface IBuffer {
-        /** the firmware version of the monitor as text */
-        getFirmwareVersion(params: ICommandGetFirmwareVersion): IBuffer;
-    }
-    interface ICommandGetHardwareVersion extends ICommandParamsBase {
-        onDataReceived: (value: string) => void;
-    }
-    interface IBuffer {
-        /** the hardware version of the monitor as text */
-        getHardwareVersion(params: ICommandGetHardwareVersion): IBuffer;
-    }
-    interface ICommandGetDateTime extends ICommandParamsBase {
-        onDataReceived: (value: Date) => void;
-    }
-    interface IBuffer {
-        /** the date and time of the clock of the monitor (local time) */
-        getDateTime(params: ICommandGetDateTime): IBuffer;
-    }
-    interface IScreenStateStatus {
-        screenType: ScreenType;
-        screenValue: ScreenValue;
-        status: number;
-    }
-    interface ICommandGetScreenStateStatus extends ICommandParamsBase {
-        onDataReceived: (value: IScreenStateStatus) => void;
-    }
-    interface IBuffer {
-        /** the state of the last screen state command (setScreenState) */
-        getScreenStateStatus(params: ICommandGetScreenStateStatus): IBuffer;
+        /** average heart rate of the current split/interval */
+        getEndingAvgHeartRate(params: ICommandGetEndingAvgHeartRate): IBuffer;
     }
     interface IHeartRateMonitorInfo {
         status: number;
@@ -1504,6 +1151,64 @@ declare namespace ergometer.csafe {
     interface IBuffer {
         /** the ant heart rate monitor which is paired with the monitor (2 byte device number) */
         getHeartRateMonitor(params: ICommandGetHeartRateMonitor): IBuffer;
+    }
+    interface ICommandGetExtendedHeartRateMonitor extends ICommandParamsBase {
+        onDataReceived: (value: IHeartRateMonitorInfo) => void;
+    }
+    interface IBuffer {
+        /** the heart rate monitor which is paired with the monitor (4 byte device number, ant and bluetooth) */
+        getExtendedHeartRateMonitor(params: ICommandGetExtendedHeartRateMonitor): IBuffer;
+    }
+    interface ICommandHeartRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getHeartRate(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetHeartRateState extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the heart rate state */
+        getHeartRateState(params: ICommandGetHeartRateState): IBuffer;
+    }
+    interface ICommandGetHeartbeatData extends ICommandParamsBase {
+        blockLength?: number;
+        onDataReceived: (value: number[]) => void;
+    }
+    interface IBuffer {
+        /** the heart beat samples recorded since the last read (16 bit values) */
+        getHeartbeatData(params: ICommandGetHeartbeatData): IBuffer;
+    }
+    interface ICommandGetRestAvgHeartRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average heart rate of the rest interval */
+        getRestAvgHeartRate(params: ICommandGetRestAvgHeartRate): IBuffer;
+    }
+    interface ICommandSetExtendedHeartRateMonitorParams extends ICommandParamsBase {
+        manufacturerId: number;
+        deviceType: number;
+        deviceNumber: number;
+    }
+    interface IBuffer {
+        /** pair a heart rate belt with the monitor */
+        setExtendedHeartRateMonitor(params: ICommandSetExtendedHeartRateMonitorParams): IBuffer;
+    }
+    interface ICommandGetBatteryLevelPercent extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the battery level in percent */
+        getBatteryLevelPercent(params: ICommandGetBatteryLevelPercent): IBuffer;
+    }
+    interface ICommandGetDateTime extends ICommandParamsBase {
+        onDataReceived: (value: Date) => void;
+    }
+    interface IBuffer {
+        /** the date and time of the clock of the monitor (local time) */
+        getDateTime(params: ICommandGetDateTime): IBuffer;
     }
     interface ICommandGetDisplayType extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
@@ -1519,66 +1224,6 @@ declare namespace ergometer.csafe {
         /** the display units (time/meters, pace, watts, caloric burn rate, calories) */
         getDisplayUnits(params: ICommandGetDisplayUnits): IBuffer;
     }
-    interface ICommandGetLanguageType extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the language of the monitor */
-        getLanguageType(params: ICommandGetLanguageType): IBuffer;
-    }
-    interface ICommandGetOperationalState extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the operational state of the monitor (reset, ready, workout, warmup, race, power off ...) */
-        getOperationalState(params: ICommandGetOperationalState): IBuffer;
-    }
-    interface ICommandGetRowingState extends ICommandParamsBase {
-        onDataReceived: (value: RowingState) => void;
-    }
-    interface IBuffer {
-        /** is the user rowing (active) or not (inactive) */
-        getRowingState(params: ICommandGetRowingState): IBuffer;
-    }
-    interface ICommandGetBatteryLevelPercent extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the battery level in percent */
-        getBatteryLevelPercent(params: ICommandGetBatteryLevelPercent): IBuffer;
-    }
-    interface IWorkoutDuration {
-        durationType: WorkoutDurationType;
-        value: number;
-    }
-    interface ICommandGetWorkoutDuration extends ICommandParamsBase {
-        onDataReceived: (value: IWorkoutDuration) => void;
-    }
-    interface IBuffer {
-        /** the programmed workout duration, the counterpart of setWorkoutDuration */
-        getWorkoutDuration(params: ICommandGetWorkoutDuration): IBuffer;
-    }
-    interface ICommandGetWorkOther extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the work other value (calories or watt minutes for those workout types) */
-        getWorkOther(params: ICommandGetWorkOther): IBuffer;
-    }
-    interface ICommandGetExtendedHeartRateMonitor extends ICommandParamsBase {
-        onDataReceived: (value: IHeartRateMonitorInfo) => void;
-    }
-    interface IBuffer {
-        /** the heart rate monitor which is paired with the monitor (4 byte device number, ant and bluetooth) */
-        getExtendedHeartRateMonitor(params: ICommandGetExtendedHeartRateMonitor): IBuffer;
-    }
-    interface ICommandGetFlywheelSpeed extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the flywheel speed in rpm */
-        getFlywheelSpeed(params: ICommandGetFlywheelSpeed): IBuffer;
-    }
     interface ICommandGetErgMachineType extends ICommandParamsBase {
         onDataReceived: (value: ErgmachineType) => void;
     }
@@ -1586,273 +1231,12 @@ declare namespace ergometer.csafe {
         /** the type of the machine (rower model, ski erg, bike erg ...) */
         getErgMachineType(params: ICommandGetErgMachineType): IBuffer;
     }
-    interface ICommandGetProjectedWorkTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** projected work time in 0.01 seconds */
-        getProjectedWorkTime(params: ICommandGetProjectedWorkTime): IBuffer;
-    }
-    interface ICommandGetTotalRestTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** total rest time in 0.01 seconds */
-        getTotalRestTime(params: ICommandGetTotalRestTime): IBuffer;
-    }
-    interface ICommandGetTotalWorkDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** total work distance in meters */
-        getTotalWorkDistance(params: ICommandGetTotalWorkDistance): IBuffer;
-    }
-    interface ICommandGetProjectedWorkDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** projected work distance in meters */
-        getProjectedWorkDistance(params: ICommandGetProjectedWorkDistance): IBuffer;
-    }
-    interface ICommandGetTotalRestDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** total rest distance in meters */
-        getTotalRestDistance(params: ICommandGetTotalRestDistance): IBuffer;
-    }
-    interface ICommandGetStroke500mPace extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** pace per 500m of the last stroke in 0.01 seconds */
-        getStroke500mPace(params: ICommandGetStroke500mPace): IBuffer;
-    }
-    interface ICommandGetStrokePower extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** power of the last stroke in watts */
-        getStrokePower(params: ICommandGetStrokePower): IBuffer;
-    }
-    interface ICommandGetStrokeCaloricBurnRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** caloric burn rate of the last stroke in calories per hour */
-        getStrokeCaloricBurnRate(params: ICommandGetStrokeCaloricBurnRate): IBuffer;
-    }
-    interface ICommandGetSplitAvg500mPace extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average pace per 500m of the current split in 0.01 seconds */
-        getSplitAvg500mPace(params: ICommandGetSplitAvg500mPace): IBuffer;
-    }
-    interface ICommandGetSplitAvgPower extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average power of the current split in watts */
-        getSplitAvgPower(params: ICommandGetSplitAvgPower): IBuffer;
-    }
-    interface ICommandGetSplitAvgCaloricBurnRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average caloric burn rate of the current split in calories per hour */
-        getSplitAvgCaloricBurnRate(params: ICommandGetSplitAvgCaloricBurnRate): IBuffer;
-    }
-    interface ICommandGetSplitAvgCalories extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average calories of the current split */
-        getSplitAvgCalories(params: ICommandGetSplitAvgCalories): IBuffer;
-    }
-    interface ICommandGetTotalAvg500mPace extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average pace per 500m of the workout in 0.01 seconds */
-        getTotalAvg500mPace(params: ICommandGetTotalAvg500mPace): IBuffer;
-    }
-    interface ICommandGetTotalAvgPower extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average power of the workout in watts */
-        getTotalAvgPower(params: ICommandGetTotalAvgPower): IBuffer;
-    }
-    interface ICommandGetTotalAvgCaloricBurnRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average caloric burn rate of the workout in calories per hour */
-        getTotalAvgCaloricBurnRate(params: ICommandGetTotalAvgCaloricBurnRate): IBuffer;
-    }
-    interface ICommandGetTotalAvgCalories extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average calories of the workout */
-        getTotalAvgCalories(params: ICommandGetTotalAvgCalories): IBuffer;
-    }
-    interface ICommandGetSplitTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** elapsed time of the current split in 0.01 seconds */
-        getSplitTime(params: ICommandGetSplitTime): IBuffer;
-    }
-    interface ICommandGetLastSplitTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** elapsed time of the last split in 0.01 seconds */
-        getLastSplitTime(params: ICommandGetLastSplitTime): IBuffer;
-    }
-    interface ICommandGetSplitDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** work distance of the current split in meters */
-        getSplitDistance(params: ICommandGetSplitDistance): IBuffer;
-    }
-    interface ICommandGetLastSplitDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** work distance of the last split in meters */
-        getLastSplitDistance(params: ICommandGetLastSplitDistance): IBuffer;
-    }
-    interface ICommandGetLastRestDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** distance of the last rest interval in meters */
-        getLastRestDistance(params: ICommandGetLastRestDistance): IBuffer;
-    }
-    interface ICommandGetTargetPaceTime extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** target pace time in 0.01 seconds, the counterpart of setTargetPaceTime */
-        getTargetPaceTime(params: ICommandGetTargetPaceTime): IBuffer;
-    }
-    interface ICommandGetRestDistance extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** rest distance in meters */
-        getRestDistance(params: ICommandGetRestDistance): IBuffer;
-    }
-    interface ICommandGetStrokeRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** stroke rate in strokes per minute */
-        getStrokeRate(params: ICommandGetStrokeRate): IBuffer;
-    }
-    interface ICommandGetSplitAvgStrokeRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average stroke rate of the current split/interval */
-        getSplitAvgStrokeRate(params: ICommandGetSplitAvgStrokeRate): IBuffer;
-    }
-    interface ICommandGetTotalAvgStrokeRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average stroke rate of the workout */
-        getTotalAvgStrokeRate(params: ICommandGetTotalAvgStrokeRate): IBuffer;
-    }
-    interface ICommandGetAvgHeartRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average heart rate in beats per minute */
-        getAvgHeartRate(params: ICommandGetAvgHeartRate): IBuffer;
-    }
-    interface ICommandGetEndingAvgHeartRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average heart rate of the current split/interval */
-        getEndingAvgHeartRate(params: ICommandGetEndingAvgHeartRate): IBuffer;
-    }
-    interface ICommandGetRestAvgHeartRate extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** average heart rate of the rest interval */
-        getRestAvgHeartRate(params: ICommandGetRestAvgHeartRate): IBuffer;
-    }
-    interface ICommandGetStrokeRateState extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the stroke rate state */
-        getStrokeRateState(params: ICommandGetStrokeRateState): IBuffer;
-    }
-    interface ICommandGetHeartRateState extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the heart rate state */
-        getHeartRateState(params: ICommandGetHeartRateState): IBuffer;
-    }
-    interface ICommandGetUserIdString extends ICommandParamsBase {
-        userNumber: number;
+    interface ICommandGetFirmwareVersion extends ICommandParamsBase {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the user id string of a log card / internal user */
-        getUserIdString(params: ICommandGetUserIdString): IBuffer;
-    }
-    interface IUserIdNumber {
-        userNumber: number;
-        userId: number;
-    }
-    interface ICommandGetUserIdNumber extends ICommandParamsBase {
-        userNumber: number;
-        onDataReceived: (value: IUserIdNumber) => void;
-    }
-    interface IBuffer {
-        /** the numeric user id of a user, the counterpart of setUserIdNumber */
-        getUserIdNumber(params: ICommandGetUserIdNumber): IBuffer;
-    }
-    interface IUserProfile {
-        userNumber: number;
-        weight: number;
-        dobDay: number;
-        dobMonth: number;
-        dobYear: number;
-        gender: number;
-    }
-    interface ICommandGetUserProfile extends ICommandParamsBase {
-        userNumber: number;
-        onDataReceived: (value: IUserProfile) => void;
-    }
-    interface IBuffer {
-        /** the profile (weight, date of birth, gender) of a user */
-        getUserProfile(params: ICommandGetUserProfile): IBuffer;
-    }
-    interface ICommandGetHeartbeatData extends ICommandParamsBase {
-        blockLength?: number;
-        onDataReceived: (value: number[]) => void;
-    }
-    interface IBuffer {
-        /** the heart beat samples recorded since the last read (16 bit values) */
-        getHeartbeatData(params: ICommandGetHeartbeatData): IBuffer;
-    }
-    interface ICommandGetUIEvents extends ICommandParamsBase {
-        onDataReceived: (value: number) => void;
-    }
-    interface IBuffer {
-        /** the user interface events (button presses) of the monitor as a 16 bit value */
-        getUIEvents(params: ICommandGetUIEvents): IBuffer;
+        /** the firmware version of the monitor as text */
+        getFirmwareVersion(params: ICommandGetFirmwareVersion): IBuffer;
     }
     interface IGameScore {
         gameId: number;
@@ -1864,40 +1248,98 @@ declare namespace ergometer.csafe {
     interface IBuffer {
         getGameScore(params: ICommandGetGameScore): IBuffer;
     }
+    interface ICommandGetHardwareAddressParams extends ICommandParamsBase {
+        onDataReceived: (hwAddress: number[]) => void;
+    }
+    interface IBuffer {
+        getHardwareAddress(params: ICommandGetHardwareAddressParams): IBuffer;
+    }
+    interface ICommandGetHardwareVersion extends ICommandParamsBase {
+        onDataReceived: (value: string) => void;
+    }
+    interface IBuffer {
+        /** the hardware version of the monitor as text */
+        getHardwareVersion(params: ICommandGetHardwareVersion): IBuffer;
+    }
+    interface ICommandGetLanguageType extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the language of the monitor */
+        getLanguageType(params: ICommandGetLanguageType): IBuffer;
+    }
+    interface IDistance {
+        value: number;
+        unit: Unit;
+    }
+    interface ICommandGetDistance extends ICommandParamsBase {
+        onDataReceived: (version: IDistance) => void;
+    }
+    interface IBuffer {
+        getDistance(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetOdometer extends ICommandParamsBase {
+        onDataReceived: (value: IDistance) => void;
+    }
+    interface IBuffer {
+        /** the total distance the machine has done during its life time */
+        getOdometer(params: ICommandGetOdometer): IBuffer;
+    }
+    interface ICommandGetSerialNumber extends ICommandParamsBase {
+        onDataReceived: (value: string) => void;
+    }
+    interface IBuffer {
+        /** the 9 digit serial number of the monitor */
+        getSerialNumber(params: ICommandGetSerialNumber): IBuffer;
+    }
+    interface ICommandGetUIEvents extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the user interface events (button presses) of the monitor as a 16 bit value */
+        getUIEvents(params: ICommandGetUIEvents): IBuffer;
+    }
+    interface ICommandGetUnits extends ICommandParamsBase {
+        onDataReceived: (value: Unit) => void;
+    }
+    interface IBuffer {
+        getUnits(params: ICommandGetUnits): IBuffer;
+    }
+    interface IVersion {
+        ManufacturerId: number;
+        CID: number;
+        Model: number;
+        HardwareVersion: number;
+        FirmwareVersion: number;
+    }
+    interface ICommandGetVersion extends ICommandParamsBase {
+        onDataReceived: (version: IVersion) => void;
+    }
+    interface IBuffer {
+        getVersion(params: ICommandGetVersion): IBuffer;
+    }
+    interface ICommandSetAuthenticationPasswordParams extends ICommandParamsBase {
+        hwAddress: number[];
+        password: number[];
+        onDataReceived?: (result: number) => void;
+    }
+    interface IBuffer {
+        setAuthenticationPassword(params: ICommandSetAuthenticationPasswordParams): IBuffer;
+    }
+    interface ICommandDateParams extends ICommandParamsBase {
+        year: number;
+        month: number;
+        day: number;
+    }
+    interface IBuffer {
+        setDate(params: ICommandDateParams): IBuffer;
+    }
     interface ICommandSetDateTimeParams extends ICommandParamsBase {
         value: Date;
     }
     interface IBuffer {
         /** set the clock of the monitor */
         setDateTime(params: ICommandSetDateTimeParams): IBuffer;
-    }
-    interface IBuffer {
-        setLanguageType(params: ICommandSetStandardValue): IBuffer;
-    }
-    interface ICommandSetScreenErrorModeParams extends ICommandParamsBase {
-        enabled: boolean;
-    }
-    interface IBuffer {
-        /** enable or disable the display of error screens on the monitor */
-        setScreenErrorMode(params: ICommandSetScreenErrorModeParams): IBuffer;
-    }
-    interface ICommandSetUserIdNumberParams extends ICommandParamsBase {
-        userNumber: number;
-        userId: number;
-    }
-    interface IBuffer {
-        setUserIdNumber(params: ICommandSetUserIdNumberParams): IBuffer;
-    }
-    interface ICommandSetUserProfileParams extends ICommandParamsBase {
-        userNumber: number;
-        weight: number;
-        dobDay: number;
-        dobMonth: number;
-        dobYear: number;
-        gender: number;
-    }
-    interface IBuffer {
-        setUserProfile(params: ICommandSetUserProfileParams): IBuffer;
     }
     interface ICommandSetDisplayStringParams extends ICommandParamsBase {
         value: string;
@@ -1921,14 +1363,8 @@ declare namespace ergometer.csafe {
         /** usb only: the request is 29 bytes, too big for one 20 byte bluetooth packet */
         setGameParams(params: ICommandSetGameParams): IBuffer;
     }
-    interface ICommandSetExtendedHeartRateMonitorParams extends ICommandParamsBase {
-        manufacturerId: number;
-        deviceType: number;
-        deviceNumber: number;
-    }
     interface IBuffer {
-        /** pair a heart rate belt with the monitor */
-        setExtendedHeartRateMonitor(params: ICommandSetExtendedHeartRateMonitorParams): IBuffer;
+        setLanguageType(params: ICommandSetStandardValue): IBuffer;
     }
     interface ICommandSetLedBacklightParams extends ICommandParamsBase {
         enabled: boolean;
@@ -1937,383 +1373,584 @@ declare namespace ergometer.csafe {
     interface IBuffer {
         setLedBacklight(params: ICommandSetLedBacklightParams): IBuffer;
     }
+    interface ICommandSetScreenErrorModeParams extends ICommandParamsBase {
+        enabled: boolean;
+    }
+    interface IBuffer {
+        /** enable or disable the display of error screens on the monitor */
+        setScreenErrorMode(params: ICommandSetScreenErrorModeParams): IBuffer;
+    }
+    interface ICommandTimeParams extends ICommandParamsBase {
+        hour: number;
+        minute: number;
+        second: number;
+    }
+    interface IBuffer {
+        setTime(params: ICommandTimeParams): IBuffer;
+    }
+    interface ICommandGetLastSplitDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** work distance of the last split in meters */
+        getLastSplitDistance(params: ICommandGetLastSplitDistance): IBuffer;
+    }
+    interface ICommandGetLastSplitTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** elapsed time of the last split in 0.01 seconds */
+        getLastSplitTime(params: ICommandGetLastSplitTime): IBuffer;
+    }
+    interface ICommandGetSplitAvg500mPace extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average pace per 500m of the current split in 0.01 seconds */
+        getSplitAvg500mPace(params: ICommandGetSplitAvg500mPace): IBuffer;
+    }
+    interface ICommandGetSplitAvgCaloricBurnRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average caloric burn rate of the current split in calories per hour */
+        getSplitAvgCaloricBurnRate(params: ICommandGetSplitAvgCaloricBurnRate): IBuffer;
+    }
+    interface ICommandGetSplitAvgCalories extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average calories of the current split */
+        getSplitAvgCalories(params: ICommandGetSplitAvgCalories): IBuffer;
+    }
+    interface ICommandGetSplitAvgPower extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average power of the current split in watts */
+        getSplitAvgPower(params: ICommandGetSplitAvgPower): IBuffer;
+    }
+    interface ICommandGetSplitAvgStrokeRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average stroke rate of the current split/interval */
+        getSplitAvgStrokeRate(params: ICommandGetSplitAvgStrokeRate): IBuffer;
+    }
+    interface ICommandGetSplitDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** work distance of the current split in meters */
+        getSplitDistance(params: ICommandGetSplitDistance): IBuffer;
+    }
+    interface ICommandGetSplitTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** elapsed time of the current split in 0.01 seconds */
+        getSplitTime(params: ICommandGetSplitTime): IBuffer;
+    }
+    interface IBuffer {
+        badId(params?: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetErrorCode extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getErrorCode(params: ICommandGetErrorCode): IBuffer;
+    }
+    interface ICommandGetOperationalState extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the operational state of the monitor (reset, ready, workout, warmup, race, power off ...) */
+        getOperationalState(params: ICommandGetOperationalState): IBuffer;
+    }
+    interface ICommandGetRowingState extends ICommandParamsBase {
+        onDataReceived: (value: RowingState) => void;
+    }
+    interface IBuffer {
+        /** is the user rowing (active) or not (inactive) */
+        getRowingState(params: ICommandGetRowingState): IBuffer;
+    }
+    interface IScreenStateStatus {
+        screenType: ScreenType;
+        screenValue: ScreenValue;
+        status: number;
+    }
+    interface ICommandGetScreenStateStatus extends ICommandParamsBase {
+        onDataReceived: (value: IScreenStateStatus) => void;
+    }
+    interface IBuffer {
+        /** the state of the last screen state command (setScreenState) */
+        getScreenStateStatus(params: ICommandGetScreenStateStatus): IBuffer;
+    }
+    interface ICommandGetStatus extends ICommandParamsBase {
+        onDataReceived: (state: SlaveState) => void;
+    }
+    interface IBuffer {
+        /** the public csafe state of the monitor (ready, idle, in use, finished ...) */
+        getStatus(params: ICommandGetStatus): IBuffer;
+    }
+    interface IBuffer {
+        goFinished(params?: ICommandParamsBase): IBuffer;
+    }
+    interface IBuffer {
+        goHaveId(params?: ICommandParamsBase): IBuffer;
+    }
+    interface IBuffer {
+        goIdle(params?: ICommandParamsBase): IBuffer;
+    }
+    interface IBuffer {
+        goInUse(params?: ICommandParamsBase): IBuffer;
+    }
+    interface IBuffer {
+        goReady(params?: ICommandParamsBase): IBuffer;
+    }
+    interface IBuffer {
+        /** reset the public csafe state machine */
+        reset(params?: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandSetScreenStateParams extends ICommandParamsBase {
+        screenType: ScreenType;
+        /** ScreenValue for screen type Workout, ScreenValueCsafe for screen type Csave */
+        value: ScreenValue | ScreenValueCsafe;
+    }
+    interface IBuffer {
+        setScreenState(params: ICommandSetScreenStateParams): IBuffer;
+    }
+    interface IBuffer {
+        setTimeout(params: ICommandSetStandardValue): IBuffer;
+    }
+    interface ICommandGetCadence extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getCadence(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandDragFactor extends ICommandParamsBase {
+        onDataReceived: (state: number) => void;
+    }
+    interface IBuffer {
+        getDragFactor(params: ICommandDragFactor): IBuffer;
+    }
+    interface ICommandGetFlywheelSpeed extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the flywheel speed in rpm */
+        getFlywheelSpeed(params: ICommandGetFlywheelSpeed): IBuffer;
+    }
+    interface ICommandGetPace extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getPace(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetPower extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getPower(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandPowerCurve {
+        onDataReceived: (curve: number[]) => void;
+        onError?: ErrorHandler;
+    }
+    interface IBuffer {
+        getPowerCurve(params: ICommandPowerCurve): IBuffer;
+    }
+    interface ICommandGetStroke500mPace extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** pace per 500m of the last stroke in 0.01 seconds */
+        getStroke500mPace(params: ICommandGetStroke500mPace): IBuffer;
+    }
+    interface ICommandGetStrokeCaloricBurnRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** caloric burn rate of the last stroke in calories per hour */
+        getStrokeCaloricBurnRate(params: ICommandGetStrokeCaloricBurnRate): IBuffer;
+    }
+    interface ICommandGetStrokePower extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** power of the last stroke in watts */
+        getStrokePower(params: ICommandGetStrokePower): IBuffer;
+    }
+    interface ICommandGetStrokeRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** stroke rate in strokes per minute */
+        getStrokeRate(params: ICommandGetStrokeRate): IBuffer;
+    }
+    interface ICommandGetStrokeRateState extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the stroke rate state */
+        getStrokeRateState(params: ICommandGetStrokeRateState): IBuffer;
+    }
+    interface ICommandStrokeState extends ICommandParamsBase {
+        onDataReceived: (state: StrokeState) => void;
+    }
+    interface IBuffer {
+        getStrokeState(params: ICommandStrokeState): IBuffer;
+    }
+    interface ICommandStrokeStats {
+        onDataReceived: (strokeDistance: number, driveTime: number, strokeRecoveryTime: number, strokeCount: number) => void;
+        onError?: ErrorHandler;
+    }
+    interface IBuffer {
+        getStrokeStats(params: ICommandStrokeStats): IBuffer;
+    }
+    interface ICommandGetUserId extends ICommandParamsBase {
+        onDataReceived: (value: string) => void;
+    }
+    interface IBuffer {
+        /** the user id as ascii digits (number of digits depends on the id digits configuration) */
+        getUserId(params: ICommandGetUserId): IBuffer;
+    }
+    interface IUserIdNumber {
+        userNumber: number;
+        userId: number;
+    }
+    interface ICommandGetUserIdNumber extends ICommandParamsBase {
+        userNumber: number;
+        onDataReceived: (value: IUserIdNumber) => void;
+    }
+    interface IBuffer {
+        /** the numeric user id of a user, the counterpart of setUserIdNumber */
+        getUserIdNumber(params: ICommandGetUserIdNumber): IBuffer;
+    }
+    interface ICommandGetUserIdString extends ICommandParamsBase {
+        userNumber: number;
+        onDataReceived: (value: string) => void;
+    }
+    interface IBuffer {
+        /** the user id string of a log card / internal user */
+        getUserIdString(params: ICommandGetUserIdString): IBuffer;
+    }
+    interface IUserInfo {
+        weight: number;
+        weightUnit: Unit;
+        age: number;
+        gender: number;
+    }
+    interface ICommandGetUserInfo extends ICommandParamsBase {
+        onDataReceived: (value: IUserInfo) => void;
+    }
+    interface IBuffer {
+        getUserInfo(params: ICommandGetUserInfo): IBuffer;
+    }
+    interface IUserProfile {
+        userNumber: number;
+        weight: number;
+        dobDay: number;
+        dobMonth: number;
+        dobYear: number;
+        gender: number;
+    }
+    interface ICommandGetUserProfile extends ICommandParamsBase {
+        userNumber: number;
+        onDataReceived: (value: IUserProfile) => void;
+    }
+    interface IBuffer {
+        /** the profile (weight, date of birth, gender) of a user */
+        getUserProfile(params: ICommandGetUserProfile): IBuffer;
+    }
+    interface ICommandSetUserIdNumberParams extends ICommandParamsBase {
+        userNumber: number;
+        userId: number;
+    }
+    interface IBuffer {
+        setUserIdNumber(params: ICommandSetUserIdNumberParams): IBuffer;
+    }
+    interface ICommandSetUserProfileParams extends ICommandParamsBase {
+        userNumber: number;
+        weight: number;
+        dobDay: number;
+        dobMonth: number;
+        dobYear: number;
+        gender: number;
+    }
+    interface IBuffer {
+        setUserProfile(params: ICommandSetUserProfileParams): IBuffer;
+    }
+    interface ICommandGetCalories extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getCalories(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetHorizontal extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getHorizontal(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetLastRestDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** distance of the last rest interval in meters */
+        getLastRestDistance(params: ICommandGetLastRestDistance): IBuffer;
+    }
+    interface ICommandGetProgram extends ICommandParamsBase {
+        onDataReceived: (value: Program) => void;
+    }
+    interface IBuffer {
+        /** the programmed or pre-stored workout number */
+        getProgram(params: ICommandGetProgram): IBuffer;
+    }
+    interface ICommandGetProjectedWorkDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** projected work distance in meters */
+        getProjectedWorkDistance(params: ICommandGetProjectedWorkDistance): IBuffer;
+    }
+    interface ICommandGetProjectedWorkTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** projected work time in 0.01 seconds */
+        getProjectedWorkTime(params: ICommandGetProjectedWorkTime): IBuffer;
+    }
+    interface ICommandGetRestDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** rest distance in meters */
+        getRestDistance(params: ICommandGetRestDistance): IBuffer;
+    }
+    interface ICommandGetTargetPaceTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** target pace time in 0.01 seconds, the counterpart of setTargetPaceTime */
+        getTargetPaceTime(params: ICommandGetTargetPaceTime): IBuffer;
+    }
+    interface ICommandGetTotalAvg500mPace extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average pace per 500m of the workout in 0.01 seconds */
+        getTotalAvg500mPace(params: ICommandGetTotalAvg500mPace): IBuffer;
+    }
+    interface ICommandGetTotalAvgCaloricBurnRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average caloric burn rate of the workout in calories per hour */
+        getTotalAvgCaloricBurnRate(params: ICommandGetTotalAvgCaloricBurnRate): IBuffer;
+    }
+    interface ICommandGetTotalAvgCalories extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average calories of the workout */
+        getTotalAvgCalories(params: ICommandGetTotalAvgCalories): IBuffer;
+    }
+    interface ICommandGetTotalAvgPower extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average power of the workout in watts */
+        getTotalAvgPower(params: ICommandGetTotalAvgPower): IBuffer;
+    }
+    interface ICommandGetTotalAvgStrokeRate extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** average stroke rate of the workout */
+        getTotalAvgStrokeRate(params: ICommandGetTotalAvgStrokeRate): IBuffer;
+    }
+    interface ICommandGetTotalRestDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** total rest distance in meters */
+        getTotalRestDistance(params: ICommandGetTotalRestDistance): IBuffer;
+    }
+    interface ICommandGetTotalRestTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** total rest time in 0.01 seconds */
+        getTotalRestTime(params: ICommandGetTotalRestTime): IBuffer;
+    }
+    interface ICommandGetTotalWorkDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** total work distance in meters */
+        getTotalWorkDistance(params: ICommandGetTotalWorkDistance): IBuffer;
+    }
+    interface ICommandGetWork extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getWork(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandWorkDistance extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getWorkDistance(params: ICommandWorkDistance): IBuffer;
+    }
+    interface ICommandGetWorkOther extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        /** the work other value (calories or watt minutes for those workout types) */
+        getWorkOther(params: ICommandGetWorkOther): IBuffer;
+    }
+    interface ICommandWorkTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getWorkTime(params: ICommandWorkTime): IBuffer;
+    }
+    interface IWorkoutDuration {
+        durationType: WorkoutDurationType;
+        value: number;
+    }
+    interface ICommandGetWorkoutDuration extends ICommandParamsBase {
+        onDataReceived: (value: IWorkoutDuration) => void;
+    }
+    interface IBuffer {
+        /** the programmed workout duration, the counterpart of setWorkoutDuration */
+        getWorkoutDuration(params: ICommandGetWorkoutDuration): IBuffer;
+    }
+    interface ICommandGetWorkoutIntervalCount extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getWorkoutIntervalCount(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetWorkoutIntervalRestTime extends ICommandParamsBase {
+        onDataReceived: (value: number) => void;
+    }
+    interface IBuffer {
+        getWorkoutIntervalRestTime(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetWorkoutIntervalType extends ICommandParamsBase {
+        onDataReceived: (value: IntervalType) => void;
+    }
+    interface IBuffer {
+        getWorkoutIntervalType(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetWorkoutState extends ICommandParamsBase {
+        onDataReceived: (value: WorkoutState) => void;
+    }
+    interface IBuffer {
+        getWorkoutState(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandGetWorkoutType extends ICommandParamsBase {
+        onDataReceived: (value: WorkoutType) => void;
+    }
+    interface IBuffer {
+        getWorkoutType(params: ICommandParamsBase): IBuffer;
+    }
+    interface ICommandsetConfigureWorkoutParams extends ICommandParamsBase {
+        programmingMode: boolean;
+    }
+    interface IBuffer {
+        setConfigureWorkout(params: ICommandsetConfigureWorkoutParams): IBuffer;
+    }
+    interface ICommandDistanceParams extends ICommandSetStandardValue {
+        unit: Unit;
+    }
+    interface IBuffer {
+        setDistance(params: ICommandDistanceParams): IBuffer;
+    }
+    interface ICommandsIntervalTypeParams extends ICommandParamsBase {
+        value: IntervalType;
+    }
+    interface IBuffer {
+        setIntervalType(params: ICommandsIntervalTypeParams): IBuffer;
+    }
+    interface ICommandPowerParams extends ICommandSetStandardValue {
+        unit: Unit;
+    }
+    interface IBuffer {
+        setPower(params: ICommandPowerParams): IBuffer;
+    }
+    interface ICommandProgramParams extends ICommandParamsBase {
+        value: Program;
+    }
+    interface IBuffer {
+        setProgram(params: ICommandProgramParams): IBuffer;
+    }
+    interface ICommandsetRestDurationParams extends ICommandParamsBase {
+        value: number;
+    }
+    interface IBuffer {
+        setRestDuration(params: ICommandsetRestDurationParams): IBuffer;
+    }
+    interface ICommandSetSplitDurationParams extends ICommandParamsBase {
+        durationType: WorkoutDurationType;
+        value: number;
+    }
+    interface IBuffer {
+        setSplitDuration(params: ICommandSetSplitDurationParams): IBuffer;
+    }
+    interface ICommandsetTargetAverageWattParams extends ICommandParamsBase {
+        value: number;
+    }
+    interface IBuffer {
+        setTargetAverageWatt(params: ICommandsetTargetAverageWattParams): IBuffer;
+    }
+    interface ICommandssTargetCaloriesPerHourParams extends ICommandParamsBase {
+        value: number;
+    }
+    interface IBuffer {
+        setTargetCaloriesPerHour(params: ICommandssTargetCaloriesPerHourParams): IBuffer;
+    }
+    interface ICommandSetTargetPaceTimeParams extends ICommandParamsBase {
+        value: number;
+    }
+    interface IBuffer {
+        setTargetPaceTime(params: ICommandSetTargetPaceTimeParams): IBuffer;
+    }
+    interface IBuffer {
+        setTotalCalories(params: ICommandSetStandardValue): IBuffer;
+    }
+    interface IBuffer {
+        setWork(params: ICommandTimeParams): IBuffer;
+    }
+    interface ICommandSetWorkoutDurationParams extends ICommandParamsBase {
+        durationType: WorkoutDurationType;
+        value: number;
+    }
+    interface IBuffer {
+        setWorkoutDuration(params: ICommandSetWorkoutDurationParams): IBuffer;
+    }
+    interface ICommandsWorkoutIntervalCountParams extends ICommandParamsBase {
+        value: number;
+    }
+    interface IBuffer {
+        setWorkoutIntervalCount(params: ICommandsWorkoutIntervalCountParams): IBuffer;
+    }
+    interface ICommandSetWorkoutTypeParams extends ICommandParamsBase {
+        value: WorkoutType;
+    }
+    interface IBuffer {
+        setWorkoutType(params: ICommandSetWorkoutTypeParams): IBuffer;
+    }
 }
-/**
- * Created by tijmen on 28-12-15.
- */
 declare namespace ergometer {
-    const enum RowingSampleRate {
-        rate1sec = 0,
-        rate500ms = 1,
-        rate250ms = 2,
-        rate100ms = 3
-    }
-    const enum ErgmachineType {
-        staticD = 0,
-        staticC = 1,
-        staticA = 2,
-        staticB = 3,
-        staticE = 5,
-        staticDynamic = 8,
-        slidesA = 16,
-        slidesB = 17,
-        slidesC = 18,
-        slidesD = 19,
-        slidesE = 20,
-        slidesDynamic = 32,
-        staticDyno = 64,
-        staticSki = 128,
-        num = 129
-    }
-    const enum WorkoutType {
-        justRowNoSplits = 0,
-        justRowSplits = 1,
-        fixedDistanceNoAplits = 2,
-        fixedDistanceSplits = 3,
-        fixedTimeNoAplits = 4,
-        fixedTimeSplits = 5,
-        fixedTimeInterval = 6,
-        fixedDistanceInterval = 7,
-        variableInterval = 8,
-        variableUndefinedRestInterval = 9,
-        fixedCalorie = 10,
-        fixedWattMinutes = 11
-    }
-    const enum ScreenType {
-        None = 0,
-        Workout = 1,
-        Race = 2,
-        Csave = 3,
-        Diagnostic = 4,
-        Manufacturing = 5
-    }
-    const enum ScreenValue {
-        None = /**< None value (0). */ 0,/**< None value (0). */
-        PrepareToRowWorkout = /**< Prepare to workout type (1). */ 1,/**< Prepare to workout type (1). */
-        TerminateWorkout = /**< Terminate workout type (2). */ 2,/**< Terminate workout type (2). */
-        RearmWorkout = /**< Rearm workout type (3). */ 3,/**< Rearm workout type (3). */
-        RefreshLogCard = /**< Refresh local copies of logcard structures(4). */ 4,/**< Refresh local copies of logcard structures(4). */
-        PrepareToRaceStart = /**< Prepare to race start (5). */ 5,/**< Prepare to race start (5). */
-        GoToMainScreen = /**< Goto to main screen (6). */ 6,/**< Goto to main screen (6). */
-        LogCardBusyWarning = /**< Log device busy warning (7). */ 7,/**< Log device busy warning (7). */
-        LogCardSelectUser = /**< Log device select user (8). */ 8,/**< Log device select user (8). */
-        ResetRaceParams = /**< Reset race parameters (9). */ 9,/**< Reset race parameters (9). */
-        CableTestSlave = /**< Cable test slave indication(10). */ 10,/**< Cable test slave indication(10). */
-        FishGame = /**< Fish game (11). */ 11,/**< Fish game (11). */
-        DisplayParticipantInfo = /**< Display participant info (12). */ 12,/**< Display participant info (12). */
-        DisplayParticipantInfoConfirm = /**< Display participant info w/ confirmation (13). */ 13,/**< Display participant info w/ confirmation (13). */
-        ChangeDisplayTypeTarget = 20,/**< Display type set to target (20). */
-        ChangeDisplayTypeStandard = /**< Display type set to standard (21). */ 21,/**< Display type set to standard (21). */
-        ChangeDisplayTypeForceVelocity = /**< Display type set to forcevelocity (22). */ 22,/**< Display type set to forcevelocity (22). */
-        ChangeDisplayTypePaceBoat = /**< Display type set to Paceboat (23). */ 23,/**< Display type set to Paceboat (23). */
-        ChangeDisplayTypePerStroke = /**< Display type set to perstroke (24). */ 24,/**< Display type set to perstroke (24). */
-        ChangeDisplayTypeSimple = /**< Display type set to simple (25). */ 25,/**< Display type set to simple (25). */
-        ChangeUnitsTypeTimeMeters = 30,/**< Units type set to timemeters (30). */
-        ChangeUnitsTypePace = /**< Units type set to pace (31). */ 31,/**< Units type set to pace (31). */
-        ChangeUnitsTypeWatts = /**< Units type set to watts (32). */ 32,/**< Units type set to watts (32). */
-        ChangeUnitsTypeCaloricBurnRate = /**< Units type set to caloric burn rate(33). */ 33,/**< Units type set to caloric burn rate(33). */
-        TargetGameBasic = /**< Basic target game (34). */ 34,/**< Basic target game (34). */
-        TargetGameAdvanced = /**< Advanced target game (35). */ 35,/**< Advanced target game (35). */
-        DartGame = /**< Dart game (36). */ 36,/**< Dart game (36). */
-        GoToUsbWaitReady = /**< USB wait ready (37). */ 37,/**< USB wait ready (37). */
-        TachCableTestDisable = /**< Tach cable test disable (38). */ 38,/**< Tach cable test disable (38). */
-        TachSimDisable = /**< Tach simulator disable (39). */ 39,/**< Tach simulator disable (39). */
-        TachSimEnableRate1 = /**< Tach simulator enable, rate = 1:12 (40). */ 40,/**< Tach simulator enable, rate = 1:12 (40). */
-        TachSimEnableRate2 = /**< Tach simulator enable, rate = 1:35 (41). */ 41,/**< Tach simulator enable, rate = 1:35 (41). */
-        TachSimEnableRate3 = /**< Tach simulator enable, rate = 1:42 (42). */ 42,/**< Tach simulator enable, rate = 1:42 (42). */
-        TachSimEnableRate4 = /**< Tach simulator enable, rate = 3:04 (43). */ 43,/**< Tach simulator enable, rate = 3:04 (43). */
-        TachSimEnableRate5 = /**< Tach simulator enable, rate = 3:14 (44). */ 44,/**< Tach simulator enable, rate = 3:14 (44). */
-        TachCableTestEnable = /**< Tach cable test enable (45). */ 45,/**< Tach cable test enable (45). */
-        ChangeUnitsTypeCalories = /**< Units type set to calories(46). */ 46,/**< Units type set to calories(46). */
-        ScreenRedraw = 255 /**< Screen redraw (255). */
-    }
-    /** screen values for screen type Csave (the CSAFE screen type), spec OBJ_SCREENVALUECSAFE_T */
-    const enum ScreenValueCsafe {
-        None = 0,
-        UserId = 1,/**< Enter user ID (1). */
-        PrepareToRowWorkout = 2,/**< Prepare to workout (2). */
-        GoToMainScreen = 3,/**< Goto to main screen (3). */
-        Custom = 4,/**< Goto custom screen (4), shows the text of setDisplayString. */
-        RaceChannelOpen = 250,
-        RaceChannelClose = 251,
-        ScreenRedraw = 255
-    }
-    const enum IntervalType {
-        time = 0,
-        distance = 1,
-        rest = 2,
-        timertUndefined = 3,
-        distanceRestUndefined = 4,
-        restUndefined = 5,
-        calories = 6,
-        calRestUndefined = 7,
-        wattMinute = 8,
-        wattMinuteRestUndefined = 9,
-        none = 255
-    }
-    const enum WorkoutState {
-        waitToBegin = 0,
-        workoutRow = 1,
-        countDownPause = 2,
-        intervalRest = 3,
-        intervalWorktime = 4,
-        intervalWorkDistance = 5,
-        intervalRestEndToWorkTime = 6,
-        intervalRestEndToWorkDistance = 7,
-        intervalWorktimeTorest = 8,
-        intervalWorkDistanceToEest = 9,
-        workoutEnd = 10,
-        terminate = 11,
-        workoutLogged = 12,
-        rearm = 13
-    }
-    const enum RowingState {
-        inactive = 0,
-        active = 1
-    }
-    const enum StrokeState {
-        waitingForWheelToReachMinSpeedState = 0,
-        waitingForWheelToAccelerateState = 1,
-        drivingState = 2,
-        dwellingAfterDriveState = 3,
-        recoveryState = 4
-    }
-    const enum WorkoutDurationType {
-        time = 0,
-        calories = 64,
-        wattMin = 96,
-        distance = 128,
-        watts = 192
-    }
-    const enum SampleRate {
-        rate1sec = 0,
-        rate500ms = 1,//default
-        rate250ms = 2,
-        rate100ms = 3
-    }
-    const enum Program {
-        Programmed = 0,
-        StandardList1 = 1,
-        StandardList2 = 2,
-        StandardList3 = 3,
-        StandardList4 = 4,
-        StandardList5 = 5,
-        CustomList1 = 6,
-        CustomList2 = 7,
-        CustomList3 = 8,
-        CustomList4 = 9,
-        CustomList5 = 10,
-        FavoritesList1 = 11,
-        FavoritesList2 = 12,
-        FavoritesList3 = 13,
-        FavoritesList4 = 14,
-        FavoritesList5 = 15
-    }
-    const enum Unit {
-        distanceMile = 1,
-        distanceMile1 = 2,
-        distanceMile2 = 3,
-        distanceMile3 = 4,
-        distanceFeet = 5,
-        distanceInch = 6,
-        weightLbs = 7,
-        weightLbs1 = 8,
-        distanceFeet10 = 10,
-        speedMilePerHour = 16,
-        speedMilePerHour1 = 17,
-        speedMilePerHour2 = 18,
-        speedFeetPerMinute = 19,
-        distanceKm = 33,
-        distanceKm1 = 34,
-        distanceKm2 = 35,
-        distanceMeter = 36,
-        distanceMeter1 = 37,
-        distance_cm = 38,
-        weightKg = 39,
-        weightKg1 = 40,
-        speedKmPerHour = 48,
-        speedKmPerHour1 = 49,
-        speedKmPerHour2 = 50,
-        speedMeterPerMinute = 51,
-        paceMinutePermile = 55,
-        paceMinutePerkm = 56,
-        paceSecondsPerkm = 57,
-        paceSecondsPermile = 58,
-        distanceFloors = 65,
-        distanceFloors1 = 66,
-        distanceSteps = 67,
-        distanceRevs = 68,
-        distanceStrides = 69,
-        distanceStrokes = 70,
-        miscBeats = 71,
-        energyCalories = 72,
-        gradePercent = 74,
-        gradePercent2 = 75,
-        gradePercent1 = 76,
-        cadenceFloorsPerMinute1 = 79,
-        cadenceFloorsPerMinute = 80,
-        cadenceStepsPerMinute = 81,
-        cadenceRevsPerMinute = 82,
-        cadenceStridesPerMinute = 83,
-        cadenceStrokesPerMinute = 84,
-        miscBeatsPerMinute = 85,
-        burnCaloriesPerMinute = 86,
-        burnCaloriesPerHour = 87,
-        powerWatts = 88,
-        energyInchlb = 90,
-        energyFootlb = 91,
-        energyNm = 92
-    }
-    interface RowingGeneralStatus {
-        elapsedTime: number;
-        distance: number;
-        workoutType: WorkoutType;
-        intervalType: IntervalType;
-        workoutState: WorkoutState;
-        rowingState: RowingState;
-        strokeState: StrokeState;
-        totalWorkDistance: number;
-        workoutDuration: number;
-        workoutDurationType: WorkoutDurationType;
-        dragFactor: number;
-    }
-    interface RowingAdditionalStatus1 {
-        elapsedTime: number;
-        speed: number;
-        strokeRate: number;
-        heartRate: number;
-        currentPace: number;
-        averagePace: number;
-        restDistance: number;
-        restTime: number;
-        averagePower: number;
-    }
-    interface RowingAdditionalStatus2 {
-        elapsedTime: number;
-        intervalCount: number;
-        averagePower: number;
-        totalCalories: number;
-        splitAveragePace: number;
-        splitAveragePower: number;
-        splitAverageCalories: number;
-        lastSplitTime: number;
-        lastSplitDistance: number;
-    }
-    interface RowingStrokeData {
-        elapsedTime: number;
-        distance: number;
-        driveLength: number;
-        driveTime: number;
-        strokeRecoveryTime: number;
-        strokeDistance: number;
-        peakDriveForce: number;
-        averageDriveForce: number;
-        workPerStroke: number;
-        strokeCount: number;
-    }
-    interface RowingAdditionalStrokeData {
-        elapsedTime: number;
-        strokePower: number;
-        strokeCalories: number;
-        strokeCount: number;
-        projectedWorkTime: number;
-        projectedWorkDistance: number;
-        workPerStroke: number;
-    }
-    interface RowingSplitIntervalData {
-        elapsedTime: number;
-        distance: number;
-        intervalTime: number;
-        intervalDistance: number;
-        intervalRestTime: number;
-        intervalRestDistance: number;
-        intervalType: IntervalType;
-        intervalNumber: number;
-    }
-    interface RowingAdditionalSplitIntervalData {
-        elapsedTime: number;
-        intervalAverageStrokeRate: number;
-        intervalWorkHeartrate: number;
-        intervalRestHeartrate: number;
-        intervalAveragePace: number;
-        intervalTotalCalories: number;
-        intervalAverageCalories: number;
-        intervalSpeed: number;
-        intervalPower: number;
-        splitAverageDragFactor: number;
-        intervalNumber: number;
-    }
-    interface WorkoutSummaryData {
-        logEntryDate: number;
-        logEntryTime: number;
-        elapsedTime: number;
-        distance: number;
-        averageStrokeRate: number;
-        endingHeartrate: number;
-        averageHeartrate: number;
-        minHeartrate: number;
-        maxHeartrate: number;
-        dragFactorAverage: number;
-        recoveryHeartRate: number;
-        workoutType: WorkoutType;
-        averagePace: number;
-    }
-    interface AdditionalWorkoutSummaryData {
-        logEntryDate: number;
-        logEntryTime: number;
-        intervalType: IntervalType;
-        intervalSize: number;
-        intervalCount: number;
-        totalCalories: number;
-        watts: number;
-        totalRestDistance: number;
-        intervalRestTime: number;
-        averageCalories: number;
-    }
-    interface AdditionalWorkoutSummaryData2 {
-        logEntryDate: number;
-        logEntryTime: number;
-        averagePace: number;
-        gameIdentifier: number;
-        gameScore: number;
-        ergMachineType: ErgmachineType;
-    }
-    interface HeartRateBeltInformation {
-        manufacturerId: number;
-        deviceType: number;
-        beltId: number;
-    }
-}
-/**
- * Concept 2 ergometer Performance Monitor api for Cordova
- *
- * This will will work with the PM5
- *
- * Created by tijmen on 01-06-15.
- * License:
- *
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-declare namespace ergometer {
-    import IRawCommand = ergometer.csafe.IRawCommand;
     interface SendBufferQueued {
         commandArray: number[];
         resolve: () => void;
         reject: (e: any) => void;
-        rawCommandBuffer: IRawCommand[];
+        rawCommandBuffer: csafe.IRawCommand[];
     }
     interface ParsedCSafeCommand {
         command: number;
@@ -2332,7 +1969,7 @@ declare namespace ergometer {
     interface PowerCurveEvent extends pubSub.ISubscription {
         (data: number[]): void;
     }
-    class WaitResponseBuffer implements ergometer.csafe.IResponseBuffer {
+    class WaitResponseBuffer implements csafe.IResponseBuffer {
         command: number;
         commandDataIndex: number;
         commandData: Uint8Array;
@@ -2342,8 +1979,8 @@ declare namespace ergometer {
         statusByte: number;
         /** true when the status byte of a response frame is received */
         statusByteReceived: boolean;
-        monitorStatus: ergometer.csafe.SlaveState;
-        prevFrameState: ergometer.csafe.PrevFrameState;
+        monitorStatus: csafe.SlaveState;
+        prevFrameState: csafe.PrevFrameState;
         calcCheck: number;
         private _monitor;
         private _commands;
@@ -2411,7 +2048,7 @@ declare namespace ergometer {
          * returns error and other log information. Some errors can only be received using the logEvent
          * @returns {pubSub.Event<LogEvent>}
          */
-        get powerCurveEvent(): pubSub.Event<ergometer.PowerCurveEvent>;
+        get powerCurveEvent(): pubSub.Event<PowerCurveEvent>;
         get powerCurve(): number[];
         protected clearAllBuffers(): void;
         protected beforeConnected(): void;
@@ -2424,7 +2061,7 @@ declare namespace ergometer {
          * @param error
          * @returns {Promise<void>|Promise} use promis instead of success and error function
          */
-        sendCSafeBuffer(csafeBuffer: ergometer.csafe.IBuffer): Promise<void>;
+        sendCSafeBuffer(csafeBuffer: csafe.IBuffer): Promise<void>;
         protected checkSendBufferAtEnd(): void;
         protected checkSendBuffer(): void;
         protected sendBufferFromQueue(sendData: SendBufferQueued): void;
@@ -2443,32 +2080,90 @@ declare namespace ergometer {
         protected deliverCommandData(waitBuffer: WaitResponseBuffer): void;
         protected isDetailSetCommand(command: number, detailCommand: number): boolean;
         protected getPacketSize(): number;
-        newCsafeBuffer(): ergometer.csafe.IBuffer;
+        newCsafeBuffer(): csafe.IBuffer;
     }
 }
-/**
- * Concept 2 ergometer Performance Monitor api for Cordova
- *
- * This will will work with the PM5
- *
- * Created by tijmen on 01-06-15.
- * License:
- *
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+declare namespace ergometer.usb {
+    const USB_CSAVE_SIZE = 120;
+    const WRITE_BUF_SIZE = 121;
+    const REPORT_TYPE = 2;
+    const CONCEPT2_VENDOR_ID = 6052;
+    type DisconnectFunc = () => void;
+    type Devices = IDevice[];
+    interface IDevice {
+        readonly vendorId: number;
+        readonly productId: number;
+        readonly productName: string;
+        readonly serialNumber: string;
+        open(disconnect: () => void, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
+        close(): Promise<void>;
+        sendData(data: ArrayBuffer): Promise<void>;
+    }
+    interface IDriver {
+        requestDevics(): Promise<Devices>;
+    }
+    class DeviceNodeHid implements IDevice {
+        private _disconnect;
+        private _onError;
+        private _deviceInfo;
+        private _hid;
+        vendorId: number;
+        productId: number;
+        productName: string;
+        serialNumber: string;
+        constructor(deviceInfo: any);
+        callError(err: any): void;
+        private _receiveData;
+        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
+        close(): Promise<void>;
+        sendData(data: ArrayBuffer): Promise<void>;
+        readData(): void;
+    }
+    class DriverNodeHid implements IDriver {
+        requestDevics(): Promise<Devices>;
+    }
+    class DeviceWebHid implements IDevice {
+        private _disconnect;
+        private _onError;
+        private _deviceInfo;
+        vendorId: number;
+        productId: number;
+        productName: string;
+        serialNumber: string;
+        constructor(deviceInfo: any);
+        callError(err: any): void;
+        private disconnected;
+        private received;
+        private _receiveData;
+        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
+        private detachDisconnect;
+        close(): Promise<void>;
+        sendData(data: ArrayBuffer): Promise<void>;
+        private receivedReport;
+    }
+    class DriverWebHid implements IDriver {
+        requestDevics(): Promise<Devices>;
+    }
+    class DeviceCordovaHid implements IDevice {
+        private _device;
+        private _disconnect;
+        private _onError;
+        vendorId: number;
+        productId: number;
+        productName: string;
+        serialNumber: string;
+        constructor(device: any);
+        callError(err: any): void;
+        private disconnected;
+        private _receiveData;
+        open(disconnect: DisconnectFunc, error: (err: any) => void, receiveData: (data: DataView) => void): Promise<void>;
+        close(): Promise<void>;
+        sendData(data: ArrayBuffer): Promise<void>;
+    }
+    class DriverCordovaHid implements IDriver {
+        requestDevics(): Promise<Devices>;
+    }
+}
 declare namespace ergometer {
     class UsbDevice {
         vendorId: number;
@@ -2530,7 +2225,7 @@ declare namespace ergometer {
         get strokeData(): StrokeData;
         get trainingData(): TrainingData;
         get strokeState(): StrokeState;
-        get device(): ergometer.usb.IDevice;
+        get device(): usb.IDevice;
         get strokeStateEvent(): pubSub.Event<StrokeStateChangedEvent>;
         get trainingDataEvent(): pubSub.Event<TrainingDataEvent>;
         get strokeDataEvent(): pubSub.Event<StrokeDataEvent>;
@@ -2541,11 +2236,11 @@ declare namespace ergometer {
         protected initialize(): void;
         private initDriver;
         private checkInitDriver;
-        get driver(): ergometer.usb.IDriver;
-        set driver(value: ergometer.usb.IDriver);
+        get driver(): usb.IDriver;
+        set driver(value: usb.IDriver);
         protected driver_write(data: ArrayBufferView): Promise<void>;
         private receiveData;
-        sendCSafeBuffer(csafeBuffer: ergometer.csafe.IBuffer): Promise<void>;
+        sendCSafeBuffer(csafeBuffer: csafe.IBuffer): Promise<void>;
         requestDevics(): Promise<UsbDevices>;
         disconnect(): void;
         private disconnected;
@@ -2568,29 +2263,184 @@ declare namespace ergometer {
         private resetStartRowing;
     }
 }
-/**
- * Concept 2 ergometer Performance Monitor api for Cordova
- *
- * This will will work with the PM5
- *
- * Created by tijmen on 01-06-15.
- * License:
- *
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- * Copyright 2016 Tijmen van Gulik (tijmen@vangulik.org)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+declare namespace ergometer.ble {
+    /**
+     * Created by tijmen on 01-02-16.
+     */
+    interface IDevice {
+        address: string;
+        name: string;
+        rssi: number;
+        _internalDevice: any;
+    }
+    interface IFoundFunc {
+        (device: IDevice): void;
+    }
+    interface IDriver {
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): void;
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+    class DriverBleat implements IDriver {
+        private _device;
+        private getCharacteristic;
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): Promise<void>;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+    class DriverSimpleBLE implements IDriver {
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): Promise<void>;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+    function hasWebBlueTooth(): boolean;
+    class DriverWebBlueTooth implements IDriver {
+        private _performanceMonitor;
+        private _scanServices;
+        private _scanOptionalServices;
+        private _device;
+        private _server;
+        private _disconnectFn;
+        private _listenerMap;
+        private _listerCharacteristicMap;
+        constructor(_performanceMonitor: MonitorBase, _scanServices: string[], _scanOptionalServices: string[]);
+        private getCharacteristic;
+        private onDisconnected;
+        private clearConnectionVars;
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): Promise<void>;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        private onCharacteristicValueChanged;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+    interface IRecordDevice {
+        address: string;
+        name: string;
+        rssi: number;
+    }
+    interface IRecordCharacteristic {
+        serviceUIID: string;
+        characteristicUUID: string;
+        data?: string;
+    }
+    enum RecordingEventType {
+        startScan = 0,
+        scanFoundFn = 1,
+        stopScan = 2,
+        connect = 3,
+        disconnectFn = 4,
+        disconnect = 5,
+        writeCharacteristic = 6,
+        readCharacteristic = 7,
+        enableNotification = 8,
+        notificationReceived = 9,
+        disableNotification = 10
+    }
+    interface IRecordingItem {
+        timeStamp: number;
+        eventType: string;
+        timeStampReturn?: number;
+        data?: IRecordCharacteristic | IRecordDevice;
+        error?: any;
+    }
+    class RecordingDriver implements IDriver {
+        private _realDriver;
+        private _startTime;
+        private _events;
+        _performanceMonitor: MonitorBase;
+        constructor(performanceMonitor: MonitorBase, realDriver: IDriver);
+        protected getRelativeTime(): number;
+        addRecording(eventType: RecordingEventType, data?: IRecordCharacteristic | IRecordDevice): IRecordingItem;
+        get events(): IRecordingItem[];
+        set events(value: IRecordingItem[]);
+        clear(): void;
+        startRecording(): void;
+        protected recordResolveFunc(resolve: () => void, rec: IRecordingItem): () => void;
+        protected recordResolveBufferFunc(resolve: (data: ArrayBuffer) => void, rec: IRecordingItem): (data: ArrayBuffer) => void;
+        protected recordErrorFunc(reject: (e: any) => void, rec: IRecordingItem): (e: any) => void;
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): void;
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+    interface CallBackEvent extends IRecordingItem {
+        resolve?: (e?: any) => void;
+        reject?: (e: any) => void;
+    }
+    class ReplayDriver implements IDriver {
+        private _realDriver;
+        private _events;
+        private _eventCallBackMethods;
+        private _eventCallbacks;
+        private _playing;
+        private _eventIndex;
+        private _startTime;
+        private _checkQueueTimerId;
+        private _performanceMonitor;
+        protected getRelativeTime(): number;
+        constructor(performanceMonitor: MonitorBase, realDriver: IDriver);
+        get events(): IRecordingItem[];
+        protected isCallBack(eventType: RecordingEventType): boolean;
+        protected isSameEvent(event1: IRecordingItem, event2: IRecordingItem): boolean;
+        protected runEvent(event: IRecordingItem, queuedEvent: CallBackEvent): void;
+        protected runTimedEvent(event: IRecordingItem, queuedEvent: CallBackEvent): void;
+        protected removeEvent(i: number): void;
+        protected checkQueue(): void;
+        protected checkAllEventsProcessd(): boolean;
+        protected timeNextCheck(timeStamp?: number): void;
+        protected addEvent(eventType: RecordingEventType, isMethod: boolean, resolve?: (e?: any) => void, reject?: (e: any) => void, serviceUIID?: string, characteristicUUID?: string): void;
+        replay(events: IRecordingItem[]): void;
+        get playing(): boolean;
+        set playing(value: boolean);
+        startScan(foundFn?: IFoundFunc): Promise<void>;
+        stopScan(): void;
+        connect(device: IDevice, disconnectFn: () => void): Promise<void>;
+        disconnect(): void;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+}
+declare namespace bleCentral {
+    function available(): boolean;
+    class DriverBleCentral implements ergometer.ble.IDriver {
+        private _scanServices;
+        private _device;
+        connect(device: ergometer.ble.IDevice, disconnectFn: () => void): Promise<void>;
+        constructor(_scanServices: string[]);
+        disconnect(): void;
+        startScan(foundFn?: ergometer.ble.IFoundFunc, retry?: boolean): Promise<void>;
+        stopScan(): Promise<void>;
+        writeCharacteristic(serviceUIID: string, characteristicUUID: string, data: ArrayBufferView): Promise<void>;
+        readCharacteristic(serviceUIID: string, characteristicUUID: string): Promise<ArrayBuffer>;
+        enableNotification(serviceUIID: string, characteristicUUID: string, receive: (data: ArrayBuffer) => void): Promise<void>;
+        disableNotification(serviceUIID: string, characteristicUUID: string): Promise<void>;
+    }
+}
 declare namespace ergometer {
     interface RowingGeneralStatusEvent extends pubSub.ISubscription {
         (data: RowingGeneralStatus): void;
@@ -2696,7 +2546,7 @@ declare namespace ergometer {
         private _autoReConnect;
         private _generalStatusEventAttachedByPowerCurve;
         private _recording;
-        protected get recordingDriver(): ergometer.ble.RecordingDriver;
+        protected get recordingDriver(): ble.RecordingDriver;
         set driver(value: ble.IDriver);
         get recording(): boolean;
         set recording(value: boolean);
@@ -2706,7 +2556,7 @@ declare namespace ergometer {
         set replaying(value: boolean);
         get recordingEvents(): ble.IRecordingItem[];
         set recordingEvents(value: ble.IRecordingItem[]);
-        get driver(): ergometer.ble.IDriver;
+        get driver(): ble.IDriver;
         /**
          * when the connection is lost re-connect
          * @returns {boolean}
@@ -2739,7 +2589,7 @@ declare namespace ergometer {
          *
          * @returns {DeviceInfo[]}
          */
-        get devices(): ergometer.DeviceInfo[];
+        get devices(): DeviceInfo[];
         /**
          * The values of the last rowingGeneralStatus event
          *
@@ -2866,7 +2716,7 @@ declare namespace ergometer {
          * Get device information of the connected device.
          * @returns {DeviceInfo}
          */
-        get deviceInfo(): ergometer.DeviceInfo;
+        get deviceInfo(): DeviceInfo;
         /**
          * read the performance montitor sample rate. By default this is 500 ms
          * @returns {number}
@@ -2898,7 +2748,7 @@ declare namespace ergometer {
          *
          */
         protected enableDisableNotification(): Promise<void>;
-        protected onPowerCurveRowingGeneralStatus(data: ergometer.RowingGeneralStatus): void;
+        protected onPowerCurveRowingGeneralStatus(data: RowingGeneralStatus): void;
         currentDriverIsWebBlueTooth(): boolean;
         protected initDriver(): void;
         protected checkInitDriver(): void;
@@ -3028,8 +2878,6 @@ declare namespace ergometer {
         protected driver_write(data: ArrayBufferView): Promise<void>;
         protected getPacketSize(): number;
     }
-}
-declare namespace ergometer {
     interface HeartRateDeviceInfo {
         connected: boolean;
         name: string;
@@ -3050,19 +2898,19 @@ declare namespace ergometer {
         private _deviceInfo;
         private _devices;
         private _heartRateDataEvent;
-        get driver(): ergometer.ble.IDriver;
+        get driver(): ble.IDriver;
         get heartRateDataEvent(): pubSub.Event<HeartRateDataEvent>;
         protected initialize(): void;
         private checkInitDriver;
         private initDriver;
         disconnect(): void;
-        get deviceInfo(): ergometer.HeartRateDeviceInfo;
+        get deviceInfo(): HeartRateDeviceInfo;
         private _registeredGuids;
         currentDriverIsWebBlueTooth(): boolean;
         /**
-                *
-                * @param device
-                */
+             *
+             * @param device
+             */
         protected removeDevice(device: DeviceInfo): void;
         /**
          *

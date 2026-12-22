@@ -17,6 +17,8 @@
  * under the License.
  */
 
+import { Demo } from "./demo.js";
+
 namespace demoapp {
     
      class DemoApp {

@@ -6,9 +6,9 @@
   "scripts": {
     "start": "electron main.js",
     "postinstall": "electron-rebuild --force",
-    "build": "../../node_modules/.bin/tsc -p .",
+    "build": "node ../build.js recording",
     "electron-rebuild": "electron-rebuild",
-    "watch": "../../node_modules/.bin/tsc --watch"
+    "watch": "node ../build.js recording --watch"
 
   },
   "repository": {

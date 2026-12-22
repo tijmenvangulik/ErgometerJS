@@ -1,47 +1,24 @@
 {
-    "compilerOptions": {
-        "module": "system",
-        "target": "es6",
-        "lib": ["es2015","dom"],
-        "outFile": "www/js/index.js"
-    },
-    "include": [
-        "../../api/typescript/typings/bleat.classic.d.ts",
-        "../../api/typescript/typings/webbluetooth.d.ts",
-        "../../api/typescript/typings/simpleBLE.d.ts",
-        "../../api/typescript/typings/nodehid.d.ts",
-        "../../api/typescript/typings/webhid.d.ts",
-        "../../api/typescript/typings/cordova.d.ts",
-        "../../api/typescript/typings/UsbHid.d.ts",
-        "../../api/typescript/typings/ble.central.d.ts",
-        "../../api/typescript/ergometer/utils.ts",
-        "../../api/typescript/ergometer/FunctionQueue.ts",
-        "../../api/typescript/ergometer/pubsub.ts",
-        "../../api/typescript/ergometer/monitorBase.ts",
-    "../../api/typescript/ergometer/ble/Driver.ts",
-        "../../api/typescript/ergometer/ble/DriverBleat.ts",
-        "../../api/typescript/ergometer/ble/RecordingDriver.ts",
-        "../../api/typescript/ergometer/ble/DriverWebBlueTooth.ts",
-        "../../api/typescript/ergometer/ble/DriverSimpleBLE.ts",
-        "../../api/typescript/ergometer/ble/DriverBleCentral.ts",
-        "../../api/typescript/ergometer/ble/ReplayDriver.ts",
-        "../../api/typescript/ergometer/usb/CSaveHidUtils.ts",
-        "../../api/typescript/ergometer/usb/Driver.ts",
-        "../../api/typescript/ergometer/usb/DriverNodeHid.ts",
-        "../../api/typescript/ergometer/usb/DriverWebHid.ts",
-        "../../api/typescript/ergometer/usb/DriverCordovaHid.ts",
-        "../../api/typescript/ergometer/ble/typedefinitions.ts",
-        "../../api/typescript/ergometer/csafe/typedefinitions.ts",
-        "../../api/typescript/ergometer/csafe/command_core.ts",
-        "../../api/typescript/ergometer/csafe/long_commands.ts",
-        "../../api/typescript/ergometer/csafe/short_commands.ts",
-        "../../api/typescript/ergometer/csafe/proprietary_program_commands.ts",
-        "../../api/typescript/ergometer/typedefinitions.ts",
-        "../../api/typescript/ergometer/performancemonitorBase.ts",
-        "../../api/typescript/ergometer/performancemonitorUsb.ts",
-        "../../api/typescript/ergometer/performancemonitorBle.ts",
-        "../../api/typescript/ergometer/heartratemonitorBle.ts",
-        "src/demo.ts",
-        "src/index.ts"
+  "//": "only type checks, demos/build.js bundles the demo with the library source (api/typescript/ergometer)",
+  "compilerOptions": {
+    "module": "es2015",
+    "moduleResolution": "bundler",
+    "target": "es2015",
+    "noEmit": true,
+    "lib": [
+      "es2015",
+      "dom"
     ]
+  },
+  "files": [
+    "../../api/typescript/typings/bleat.classic.d.ts",
+    "../../api/typescript/typings/webbluetooth.d.ts",
+    "../../api/typescript/typings/simpleBLE.d.ts",
+    "../../api/typescript/typings/nodehid.d.ts",
+    "../../api/typescript/typings/webhid.d.ts",
+    "../../api/typescript/typings/cordova.d.ts",
+    "../../api/typescript/typings/UsbHid.d.ts",
+    "../../api/typescript/typings/ble.central.d.ts",
+    "src/index.ts"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "type": "commonjs",
+  "sideEffects": [
+    "./csafe/commands/index.js",
+    "./csafe/commands/*/*.js"
+  ]
+}

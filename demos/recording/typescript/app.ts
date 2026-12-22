@@ -23,6 +23,8 @@
  * limitations under the License.
  */
 
+import { Demo } from "./demo.js";
+
 class App {
 
     private _demo : Demo = new Demo();

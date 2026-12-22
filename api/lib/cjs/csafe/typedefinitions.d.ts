@@ -1,0 +1,483 @@
+/**
+ * Created by tijmen on 16-01-16.
+ *
+ * translation of concept 2 csafe.h to typescript version  9/16/08 10:51a
+ */
+export declare const EXT_FRAME_START_BYTE = 240;
+export declare const FRAME_START_BYTE = 241;
+export declare const FRAME_END_BYTE = 242;
+export declare const FRAME_STUFF_BYTE = 243;
+export declare const FRAME_MAX_STUFF_OFFSET_BYTE = 3;
+export declare const FRAME_FLG_LEN = 2;
+export declare const EXT_FRAME_ADDR_LEN = 2;
+export declare const FRAME_CHKSUM_LEN = 1;
+export declare const SHORT_CMD_TYPE_MSK = 128;
+export declare const LONG_CMD_HDR_LENGTH = 2;
+export declare const LONG_CMD_BYTE_CNT_OFFSET = 1;
+export declare const RSP_HDR_LENGTH = 2;
+export declare const FRAME_STD_TYPE = 0;
+export declare const FRAME_EXT_TYPE = 1;
+export declare const DESTINATION_ADDR_HOST = 0;
+export declare const DESTINATION_ADDR_ERG_MASTER = 1;
+export declare const DESTINATION_ADDR_BROADCAST = 255;
+export declare const DESTINATION_ADDR_ERG_DEFAULT = 253;
+export declare const FRAME_MAXSIZE = 96;
+export declare const INTERFRAMEGAP_MIN = 50;
+export declare const CMDUPLIST_MAXSIZE = 10;
+export declare const MEMORY_BLOCKSIZE = 64;
+export declare const FORCEPLOT_BLOCKSIZE = 32;
+export declare const HEARTBEAT_BLOCKSIZE = 32;
+export declare const MANUFACTURE_ID = 22;
+export declare const CLASS_ID = 2;
+export declare const MODEL_NUM = 5;
+export declare const UNITS_TYPE = 0;
+export declare const SERIALNUM_DIGITS = 9;
+export declare const HMS_FORMAT_CNT = 3;
+export declare const YMD_FORMAT_CNT = 3;
+export declare const ERRORCODE_FORMAT_CNT = 3;
+export declare const CTRL_CMD_LONG_MIN = 1;
+export declare const CFG_CMD_LONG_MIN = 16;
+export declare const DATA_CMD_LONG_MIN = 32;
+export declare const AUDIO_CMD_LONG_MIN = 64;
+export declare const TEXTCFG_CMD_LONG_MIN = 96;
+export declare const TEXTSTATUS_CMD_LONG_MIN = 101;
+export declare const CAP_CMD_LONG_MIN = 112;
+export declare const PMPROPRIETARY_CMD_LONG_MIN = 118;
+export declare const CTRL_CMD_SHORT_MIN = 128;
+export declare const STATUS_CMD_SHORT_MIN = 145;
+export declare const DATA_CMD_SHORT_MIN = 160;
+export declare const AUDIO_CMD_SHORT_MIN = 192;
+export declare const TEXTCFG_CMD_SHORT_MIN = 224;
+export declare const TEXTSTATUS_CMD_SHORT_MIN = 229;
+export declare enum SHORT_CTRL_CMDS {
+    GETSTATUS_CMD = 128,//CTRL_CMD_SHORT_MIN
+    RESET_CMD = 129,// 0x81
+    GOIDLE_CMD = 130,// 0x82
+    GOHAVEID_CMD = 131,// 0x83
+    GOINUSE_CMD = 133,// 0x85
+    GOFINISHED_CMD = 134,// 0x86
+    GOREADY_CMD = 135,// 0x87
+    BADID_CMD = 136,// 0x88
+    CTRL_CMD_SHORT_MAX = 137
+}
+export declare enum SHORT_STATUS_CMDS {
+    GETVERSION_CMD = 145,// STATUS_CMD_SHORT_MIN
+    GETID_CMD = 146,// 0x92
+    GETUNITS_CMD = 147,// 0x93
+    GETSERIAL_CMD = 148,// 0x94
+    GETLIST_CMD = 152,// 0x98
+    GETUTILIZATION_CMD = 153,// 0x99
+    GETMOTORCURRENT_CMD = 154,// 0x9A
+    GETODOMETER_CMD = 155,// 0x9B
+    GETERRORCODE_CMD = 156,// 0x9C
+    GETSERVICECODE_CMD = 157,// 0x9D
+    GETUSERCFG1_CMD = 158,// 0x9E
+    GETUSERCFG2_CMD = 159,// 0x9F
+    STATUS_CMD_SHORT_MAX = 160
+}
+export declare enum SHORT_DATA_CMDS {
+    GETTWORK_CMD = 160,// DATA_CMD_SHORT_MIN
+    GETHORIZONTAL_CMD = 161,// 0xA1
+    GETVERTICAL_CMD = 162,// 0xA2
+    GETCALORIES_CMD = 163,// 0xA3
+    GETPROGRAM_CMD = 164,// 0xA4
+    GETSPEED_CMD = 165,// 0xA5
+    GETPACE_CMD = 166,// 0xA6
+    GETCADENCE_CMD = 167,// 0xA7
+    GETGRADE_CMD = 168,// 0xA8
+    GETGEAR_CMD = 169,// 0xA9
+    GETUPLIST_CMD = 170,// 0xAA
+    GETUSERINFO_CMD = 171,// 0xAB
+    GETTORQUE_CMD = 172,// 0xAC
+    GETHRCUR_CMD = 176,// 0xB0
+    GETHRTZONE_CMD = 178,// 0xB2
+    GETMETS_CMD = 179,// 0xB3
+    GETPOWER_CMD = 180,// 0xB4
+    GETHRAVG_CMD = 181,// 0xB5
+    GETHRMAX_CMD = 182,// 0xB6
+    GETUSERDATA1_CMD = 190,// 0xBE
+    GETUSERDATA2_CMD = 191,// 0xBF
+    DATA_CMD_SHORT_MAX = 192
+}
+export declare enum SHORT_AUDIO_CMDS {
+    GETAUDIOCHANNEL_CMD = 192,//AUDIO_CMD_SHORT_MIN
+    GETAUDIOVOLUME_CMD = 193,// 0xC1
+    GETAUDIOMUTE_CMD = 194,// 0xC2
+    AUDIO_CMD_SHORT_MAX = 195
+}
+export declare enum SHORT_TEXTCFG_CMDS {
+    ENDTEXT_CMD = 224,//TEXTCFG_CMD_SHORT_MIN
+    DISPLAYPOPUP_CMD = 225,// 0xE1
+    TEXTCFG_CMD_SHORT_MAX = 226
+}
+export declare enum SHORT_TEXTSTATUS_CMDS {
+    GETPOPUPSTATUS_CMD = 229,// TEXTSTATUS_CMD_SHORT_MIN
+    TEXTSTATUS_CMD_SHORT_MAX = 230
+}
+export declare enum LONG_CTRL_CMDS {
+    AUTOUPLOAD_CMD = 1,// CTRL_CMD_LONG_MIN
+    UPLIST_CMD = 2,// 0x02
+    UPSTATUSSEC_CMD = 4,// 0x04
+    UPLISTSEC_CMD = 5,// 0x05
+    CTRL_CMD_LONG_MAX = 6
+}
+export declare enum LONG_CFG_CMDS {
+    IDDIGITS_CMD = 16,//  CFG_CMD_LONG_MIN
+    SETTIME_CMD = 17,// 0x11
+    SETDATE_CMD = 18,// 0x12
+    SETTIMEOUT_CMD = 19,// 0x13
+    SETUSERCFG1_CMD = 26,// 0x1A
+    SETUSERCFG2_CMD = 27,// 0x1B
+    CFG_CMD_LONG_MAX = 28
+}
+export declare enum LONG_DATA_CMDS {
+    SETTWORK_CMD = 32,//DATA_CMD_LONG_MIN
+    SETHORIZONTAL_CMD = 33,// 0x21
+    SETVERTICAL_CMD = 34,// 0x22
+    SETCALORIES_CMD = 35,// 0x23
+    SETPROGRAM_CMD = 36,// 0x24
+    SETSPEED_CMD = 37,// 0x25
+    SETGRADE_CMD = 40,// 0x28
+    SETGEAR_CMD = 41,// 0x29
+    SETUSERINFO_CMD = 43,// 0x2B
+    SETTORQUE_CMD = 44,// 0x2C
+    SETLEVEL_CMD = 45,// 0x2D
+    SETTARGETHR_CMD = 48,// 0x30
+    SETGOAL_CMD = 50,// 0x32
+    SETMETS_CMD = 51,// 0x33
+    SETPOWER_CMD = 52,// 0x34
+    SETHRZONE_CMD = 53,// 0x35
+    SETHRMAX_CMD = 54,// 0x36
+    DATA_CMD_LONG_MAX = 55
+}
+export declare enum LONG_AUDIO_CMDS {
+    SETCHANNELRANGE_CMD = 64,// AUDIO_CMD_LONG_MIN
+    SETVOLUMERANGE_CMD = 65,// 0x41
+    SETAUDIOMUTE_CMD = 66,// 0x42
+    SETAUDIOCHANNEL_CMD = 67,// 0x43
+    SETAUDIOVOLUME_CMD = 68,// 0x44
+    AUDIO_CMD_LONG_MAX = 69
+}
+export declare enum LONG_TEXTCFG_CMDS {
+    STARTTEXT_CMD = 96,// TEXTCFG_CMD_LONG_MIN
+    APPENDTEXT_CMD = 97,// 0x61
+    TEXTCFG_CMD_LONG_MAX = 98
+}
+export declare enum LONG_TEXTSTATUS_CMDS {
+    GETTEXTSTATUS_CMD = 101,//  TEXTSTATUS_CMD_LONG_MIN,
+    TEXTSTATUS_CMD_LONG_MAX = 102
+}
+export declare enum LONG_CAP_CMDS {
+    GETCAPS_CMD = 112,//  CAP_CMD_LONG_MIN
+    GETUSERCAPS1_CMD = 126,// 0x7E
+    GETUSERCAPS2_CMD = 127,// 0x7F
+    CAP_CMD_LONG_MAX = 128
+}
+export declare enum PROPRIETARY_GET_CMDS {
+    GETPMCFG_CMD = 126,//GETUSERCAPS1_CMD
+    GETPMDATA_CMD = 127
+}
+export declare enum LONG_PMPROPRIETARY_CMDS {
+    SETPMCFG_CMD = 118,//   PMPROPRIETARY_CMD_LONG_MIN
+    SETPMDATA_CMD = 119,// 0x77
+    GETPMCFG_CMD = 126,// 0x7E
+    GETPMDATA_CMD = 127,// 0x7F
+    PMPROPRIETARY_CMD_LONG_MAX = 128
+}
+export declare const GETPMCFG_CMD_SHORT_MIN = 128;
+export declare const GETPMCFG_CMD_LONG_MIN = 80;
+export declare const SETPMCFG_CMD_SHORT_MIN = 224;
+export declare const SETPMCFG_CMD_LONG_MIN = 0;
+export declare const GETPMDATA_CMD_SHORT_MIN = 160;
+export declare const GETPMDATA_CMD_LONG_MIN = 104;
+export declare const SETPMDATA_CMD_SHORT_MIN = 208;
+export declare const SETPMDATA_CMD_LONG_MIN = 48;
+export declare enum PM_SHORT_PULL_CFG_CMDS {
+    PM_GET_FW_VERSION = 128,// GETPMCFG_CMD_SHORT_MIN
+    PM_GET_HW_VERSION = 129,// 0x81
+    PM_GET_HW_ADDRESS = 130,// 0x82
+    PM_GET_TICK_TIMEBASE = 131,// 0x83
+    PM_GET_HRM = 132,// 0x84
+    PM_GET_DATETIME = 133,// 0x85
+    PM_GET_SCREENSTATESTATUS = 134,// 0x86
+    PM_GET_RACE_LANE_REQUEST = 135,// 0x87
+    PM_GET_ERG_LOGICALADDR_REQUEST = 136,// 0x88
+    PM_GET_WORKOUTTYPE = 137,// 0x89
+    PM_GET_DISPLAYTYPE = 138,// 0x8A
+    PM_GET_DISPLAYUNITS = 139,// 0x8B
+    PM_GET_LANGUAGETYPE = 140,// 0x8C
+    PM_GET_WORKOUTSTATE = 141,// 0x8D
+    PM_GET_INTERVALTYPE = 142,// 0x8E
+    PM_GET_OPERATIONALSTATE = 143,// 0x8F
+    PM_GET_LOGCARDSTATE = 144,// 0x90
+    PM_GET_LOGCARDSTATUS = 145,// 0x91
+    PM_GET_POWERUPSTATE = 146,// 0x92
+    PM_GET_ROWINGSTATE = 147,// 0x93
+    PM_GET_SCREENCONTENT_VERSION = 148,// 0x94
+    PM_GET_COMMUNICATIONSTATE = 149,// 0x95
+    PM_GET_RACEPARTICIPANTCOUNT = 150,// 0x96
+    PM_GET_BATTERYLEVELPERCENT = 151,// 0x97
+    PM_GET_RACEMODESTATUS = 152,// 0x98
+    PM_GET_INTERNALLOGPARAMS = 153,// 0x99
+    PM_GET_PRODUCTCONFIGURATION = 154,// 0x9A
+    PM_GET_ERGSLAVEDISCOVERREQUESTSTATUS = 155,// 0x9B
+    PM_GET_WIFICONFIG = 156,// 0x9C
+    PM_GET_CPUTICKRATE = 157,// 0x9D
+    PM_GET_LOGCARDCENSUS = 158,// 0x9E
+    PM_GET_WORKOUTINTERVALCOUNT = 159,// 0x9F
+    PM_GET_WORKOUTDURATION = 232,// 0xE8
+    PM_GET_WORKOTHER = 233,// 0xE9
+    PM_GET_EXTENDED_HRM = 234,// 0xEA
+    PM_GET_DEFCALIBRATIONVERIFIED = 235,// 0xEB
+    PM_GET_FLYWHEELSPEED = 236,// 0xEC
+    PM_GET_ERGMACHINETYPE = 237,// 0xED
+    GETPMCFG_CMD_SHORT_MAX = 238
+}
+export declare enum PM_SHORT_PULL_DATA_CMDS {
+    PM_GET_WORKTIME = 160,// GETPMDATA_CMD_SHORT_MIN
+    PM_GET_PROJECTED_WORKTIME = 161,// 0xA1
+    PM_GET_TOTAL_RESTTIME = 162,// 0xA2
+    PM_GET_WORKDISTANCE = 163,// 0xA3
+    PM_GET_TOTAL_WORKDISTANCE = 164,// 0xA4
+    PM_GET_PROJECTED_WORKDISTANCE = 165,// 0xA5
+    PM_GET_RESTDISTANCE = 166,// 0xA6
+    PM_GET_TOTAL_RESTDISTANCE = 167,// 0xA7
+    PM_GET_STROKE_500MPACE = 168,// 0xA8
+    PM_GET_STROKE_POWER = 169,// 0xA9
+    PM_GET_STROKE_CALORICBURNRATE = 170,// 0xAA
+    PM_GET_SPLIT_AVG_500MPACE = 171,// 0xAB
+    PM_GET_SPLIT_AVG_POWER = 172,// 0xAC
+    PM_GET_SPLIT_AVG_CALORICBURNRATE = 173,// 0xAD
+    PM_GET_SPLIT_AVG_CALORIES = 174,// 0xAE
+    PM_GET_TOTAL_AVG_500MPACE = 175,// 0xAF
+    PM_GET_TOTAL_AVG_POWER = 176,// 0xB0
+    PM_GET_TOTAL_AVG_CALORICBURNRATE = 177,// 0xB1
+    PM_GET_TOTAL_AVG_CALORIES = 178,// 0xB2
+    PM_GET_STROKERATE = 179,// 0xB3
+    PM_GET_SPLIT_AVG_STROKERATE = 180,// 0xB4
+    PM_GET_TOTAL_AVG_STROKERATE = 181,// 0xB5
+    PM_GET_AVG_HEARTRATE = 182,// 0xB6
+    PM_GET_ENDING_AVG_HEARTRATE = 183,// 0xB7
+    PM_GET_REST_AVG_HEARTRATE = 184,// 0xB8
+    PM_GET_SPLITTIME = 185,// 0xB9
+    PM_GET_LASTSPLITTIME = 186,// 0xBA
+    PM_GET_SPLITDISTANCE = 187,// 0xBB
+    PM_GET_LASTSPLITDISTANCE = 188,// 0xBC
+    PM_GET_LASTRESTDISTANCE = 189,// 0xBD
+    PM_GET_TARGETPACETIME = 190,// 0xBE
+    PM_GET_STROKESTATE = 191,// 0xBF
+    PM_GET_STROKERATESTATE = 192,// 0xC0
+    PM_GET_DRAGFACTOR = 193,// 0xC1
+    PM_GET_ENCODERPERIOD = 194,// 0xC2
+    PM_GET_HEARTRATESTATE = 195,// 0xC3
+    PM_GET_SYNCDATA = 196,// 0xC4
+    PM_GET_SYNCDATAALL = 197,// 0xC5
+    PM_GET_RACEDATA = 198,// 0xC6
+    PM_GET_TICKTIME = 199,// 0xC7
+    PM_GET_ERRORTYPE = 200,// 0xC8
+    PM_GET_ERRORVALUE = 201,// 0xC9
+    PM_GET_STATUSTYPE = 202,// 0xCA
+    PM_GET_STATUSVALUE = 203,// 0xCB
+    PM_GET_EPMSTATUS = 204,// 0xCC
+    PM_GET_DISPLAYUPDATETIME = 205,// 0xCD
+    PM_GET_SYNCFRACTIONALTIME = 206,// 0xCE
+    PM_GET_RESTTIME = 207,// 0xCF
+    GETPMDATA_CMD_SHORT_MAX = 208
+}
+export declare enum PM_SHORT_PUSH_DATA_CMDS {
+    PM_SET_SYNC_DISTANCE = 208,// SETPMDATA_CMD_SHORT_MIN
+    PM_SET_SYNC_STROKEPACE = 209,// 0xD1
+    PM_SET_SYNC_AVG_HEARTRATE = 210,// 0xD2
+    PM_SET_SYNC_TIME = 211,// 0xD3
+    PM_SET_SYNC_SPLIT_DATA = 212,// 0xD4
+    PM_SET_SYNC_ENCODER_PERIOD = 213,// 0xD5
+    PM_SET_SYNC_VERSION_INFO = 214,// 0xD6
+    PM_SET_SYNC_RACETICKTIME = 215,// 0xD7
+    PM_SET_SYNC_DATAALL = 216,// 0xD8
+    SETPMDATA_CMD_SHORT_MAX = 217
+}
+export declare enum PM_SHORT_PUSH_CFG_CMDS {
+    PM_SET_RESET_ALL = 224,// SETPMCFG_CMD_SHORT_MIN
+    PM_SET_RESET_ERGNUMBER = 225,// 0xE1
+    SETPMCFG_CMD_SHORT_MAX = 226
+}
+export declare enum PM_LONG_PUSH_CFG_CMDS {
+    PM_SET_BAUDRATE = 0,// SETPMCFG_CMD_LONG_MIN
+    PM_SET_WORKOUTTYPE = 1,// 0x01
+    PM_SET_STARTTYPE = 2,// 0x02
+    PM_SET_WORKOUTDURATION = 3,// 0x03
+    PM_SET_RESTDURATION = 4,// 0x04
+    PM_SET_SPLITDURATION = 5,// 0x05
+    PM_SET_TARGETPACETIME = 6,// 0x06
+    PM_SET_INTERVALIDENTIFIER = 7,// 0x07
+    PM_SET_OPERATIONALSTATE = 8,// 0x08
+    PM_SET_RACETYPE = 9,// 0x09
+    PM_SET_WARMUPDURATION = 10,// 0x0A
+    PM_SET_RACELANESETUP = 11,// 0x0B
+    PM_SET_RACELANEVERIFY = 12,// 0x0C
+    PM_SET_RACESTARTPARAMS = 13,// 0x0D
+    PM_SET_ERGSLAVEDISCOVERYREQUEST = 14,// 0x0E
+    PM_SET_BOATNUMBER = 15,// 0x0F
+    PM_SET_ERGNUMBER = 16,// 0x10
+    PM_SET_COMMUNICATIONSTATE = 17,// 0x11
+    PM_SET_CMDUPLIST = 18,// 0x12
+    PM_SET_SCREENSTATE = 19,// 0x13
+    PM_CONFIGURE_WORKOUT = 20,// 0x14
+    PM_SET_TARGETAVGWATTS = 21,// 0x15
+    PM_SET_TARGETCALSPERHR = 22,// 0x16
+    PM_SET_INTERVALTYPE = 23,// 0x17
+    PM_SET_WORKOUTINTERVALCOUNT = 24,// 0x18
+    PM_SET_DISPLAYUPDATERATE = 25,// 0x19
+    PM_SET_AUTHENPASSWORD = 26,// 0x1A
+    PM_SET_TICKTIME = 27,// 0x1B
+    PM_SET_TICKTIMEOFFSET = 28,// 0x1C
+    PM_SET_RACEDATASAMPLETICKS = 29,// 0x1D
+    PM_SET_RACEOPERATIONTYPE = 30,// 0x1E
+    PM_SET_RACESTATUSDISPLAYTICKS = 31,// 0x1F
+    PM_SET_RACESTATUSWARNINGTICKS = 32,// 0x20
+    PM_SET_RACEIDLEMODEPARAMS = 33,// 0x21
+    PM_SET_DATETIME = 34,// 0x22
+    PM_SET_LANGUAGETYPE = 35,// 0x23
+    PM_SET_WIFICONFIG = 36,// 0x24
+    PM_SET_CPUTICKRATE = 37,// 0x25
+    PM_SET_LOGCARDUSER = 38,// 0x26
+    PM_SET_SCREENERRORMODE = 39,// 0x27
+    PM_SET_CABLETEST = 40,// 0x28
+    PM_SET_USER_ID = 41,// 0x29
+    PM_SET_USER_PROFILE = 42,// 0x2A
+    PM_SET_HRM = 43,// 0x2B
+    PM_SET_SENSOR_CHANNEL = 47,// 0x2F sensor channel
+    SETPMCFG_CMD_LONG_MAX = 48
+}
+export declare enum PM_LONG_PUSH_DATA_CMDS {
+    PM_SET_TEAM_DISTANCE = 48,// SETPMDATA_CMD_LONG_MIN
+    PM_SET_TEAM_FINISH_TIME = 49,// 0x31
+    PM_SET_RACEPARTICIPANT = 50,// 0x32
+    PM_SET_RACESTATUS = 51,// 0x33
+    PM_SET_LOGCARDMEMORY = 52,// 0x34
+    PM_SET_DISPLAYSTRING = 53,// 0x35
+    PM_SET_DISPLAYBITMAP = 54,// 0x36
+    PM_SET_LOCALRACEPARTICIPANT = 55,// 0x37
+    PM_SET_GAMEPARAMS = 56,// 0x38
+    PM_SET_EXTENDED_HRBELT_INFO = 57,// 0x39
+    PM_SET_EXTENDED_HRM = 58,// 0x3A
+    PM_SET_LEDBACKLIGHT = 59,// 0x3B
+    PM_SET_ANTRFMODE = 78,// 0x4E mfg support only
+    PM_SET_MEMORY = 79,// 0x4F debug only
+    SETPMDATA_CMD_LONG_MAX = 80
+}
+export declare enum PM_LONG_PULL_CFG_CMDS {
+    PM_GET_ERGNUMBER = 80,// GETPMCFG_CMD_LONG_MIN
+    PM_GET_ERGNUMBERREQUEST = 81,// 0x51
+    PM_GET_USERIDSTRING = 82,// 0x52
+    PM_GET_LOCALRACEPARTICIPANT = 83,// 0x53
+    PM_GET_USER_ID = 84,// 0x54
+    PM_GET_USER_PROFILE = 85,// 0x55
+    PM_GET_HRBELT_INFO = 86,// 0x56
+    PM_GET_EXTENDED_HRBELT_INFO = 87,// 0x57
+    GETPMCFG_CMD_LONG_MAX = 88
+}
+export declare enum PM_LONG_PULL_DATA_CMDS {
+    PM_GET_MEMORY = 104,// GETPMDATA_CMD_LONG_MIN
+    PM_GET_LOGCARDMEMORY = 105,// 0x69
+    PM_GET_INTERNALLOGMEMORY = 106,// 0x6A
+    PM_GET_FORCEPLOTDATA = 107,// 0x6B
+    PM_GET_HEARTBEATDATA = 108,// 0x6C
+    PM_GET_UI_EVENTS = 109,// 0x6D
+    CSAFE_PM_GET_STROKESTATS = 110,// 0x6E
+    CSAFE_PM_GET_DIAGLOG_RECORD_NUM = 112,// 0x70
+    CSAFE_PM_GET_DIAGLOG_RECORD = 113,// 0x71
+    PM_GET_GAME_SCORE = 120,// 0x78
+    GETPMDATA_CMD_LONG_MAX = 121
+}
+export declare const PREVOK_FLG = 0;
+export declare const PREVREJECT_FLG = 16;
+export declare const PREVBAD_FLG = 32;
+export declare const PREVNOTRDY_FLG = 48;
+export declare const PREVFRAMESTATUS_MSK = 48;
+export declare const SLAVESTATE_ERR_FLG = 0;
+export declare const SLAVESTATE_RDY_FLG = 1;
+export declare const SLAVESTATE_IDLE_FLG = 2;
+export declare const SLAVESTATE_HAVEID_FLG = 3;
+export declare const SLAVESTATE_INUSE_FLG = 5;
+export declare const SLAVESTATE_PAUSE_FLG = 6;
+export declare const SLAVESTATE_FINISH_FLG = 7;
+export declare const SLAVESTATE_MANUAL_FLG = 8;
+export declare const SLAVESTATE_OFFLINE_FLG = 9;
+export declare const FRAMECNT_FLG = 128;
+export declare const SLAVESTATE_MSK = 15;
+export declare const AUTOSTATUS_FLG = 1;
+export declare const UPSTATUS_FLG = 2;
+export declare const UPLIST_FLG = 4;
+export declare const ACK_FLG = 16;
+export declare const EXTERNCONTROL_FLG = 64;
+export declare const CAPCODE_PROTOCOL = 0;
+export declare const CAPCODE_POWER = 1;
+export declare const CAPCODE_TEXT = 2;
+export declare const DISTANCE_MILE_0_0 = 1;
+export declare const DISTANCE_MILE_0_1 = 2;
+export declare const DISTANCE_MILE_0_2 = 3;
+export declare const DISTANCE_MILE_0_3 = 4;
+export declare const DISTANCE_FEET_0_0 = 5;
+export declare const DISTANCE_INCH_0_0 = 6;
+export declare const WEIGHT_LBS_0_0 = 7;
+export declare const WEIGHT_LBS_0_1 = 8;
+export declare const DISTANCE_FEET_1_0 = 10;
+export declare const SPEED_MILEPERHOUR_0_0 = 16;
+export declare const SPEED_MILEPERHOUR_0_1 = 17;
+export declare const SPEED_MILEPERHOUR_0_2 = 18;
+export declare const SPEED_FEETPERMINUTE_0_0 = 19;
+export declare const DISTANCE_KM_0_0 = 33;
+export declare const DISTANCE_KM_0_1 = 34;
+export declare const DISTANCE_KM_0_2 = 35;
+export declare const DISTANCE_METER_0_0 = 36;
+export declare const DISTANCE_METER_0_1 = 37;
+export declare const DISTANCE_CM_0_0 = 38;
+export declare const WEIGHT_KG_0_0 = 39;
+export declare const WEIGHT_KG_0_1 = 40;
+export declare const SPEED_KMPERHOUR_0_0 = 48;
+export declare const SPEED_KMPERHOUR_0_1 = 49;
+export declare const SPEED_KMPERHOUR_0_2 = 50;
+export declare const SPEED_METERPERMINUTE_0_0 = 51;
+export declare const PACE_MINUTEPERMILE_0_0 = 55;
+export declare const PACE_MINUTEPERKM_0_0 = 56;
+export declare const PACE_SECONDSPERKM_0_0 = 57;
+export declare const PACE_SECONDSPERMILE_0_0 = 58;
+export declare const DISTANCE_FLOORS_0_0 = 65;
+export declare const DISTANCE_FLOORS_0_1 = 66;
+export declare const DISTANCE_STEPS_0_0 = 67;
+export declare const DISTANCE_REVS_0_0 = 68;
+export declare const DISTANCE_STRIDES_0_0 = 69;
+export declare const DISTANCE_STROKES_0_0 = 70;
+export declare const MISC_BEATS_0_0 = 71;
+export declare const ENERGY_CALORIES_0_0 = 72;
+export declare const GRADE_PERCENT_0_0 = 74;
+export declare const GRADE_PERCENT_0_2 = 75;
+export declare const GRADE_PERCENT_0_1 = 76;
+export declare const CADENCE_FLOORSPERMINUTE_0_1 = 79;
+export declare const CADENCE_FLOORSPERMINUTE_0_0 = 80;
+export declare const CADENCE_STEPSPERMINUTE_0_0 = 81;
+export declare const CADENCE_REVSPERMINUTE_0_0 = 82;
+export declare const CADENCE_STRIDESPERMINUTE_0_0 = 83;
+export declare const CADENCE_STROKESPERMINUTE_0_0 = 84;
+export declare const MISC_BEATSPERMINUTE_0_0 = 85;
+export declare const BURN_CALORIESPERMINUTE_0_0 = 86;
+export declare const BURN_CALORIESPERHOUR_0_0 = 87;
+export declare const POWER_WATTS_0_0 = 88;
+export declare const ENERGY_INCHLB_0_0 = 90;
+export declare const ENERGY_FOOTLB_0_0 = 91;
+export declare const ENERGY_NM_0_0 = 92;
+export declare const KG_TO_LBS = 2.2046;
+export declare const LBS_TO_KG: number;
+export declare const IDDIGITS_MIN = 2;
+export declare const IDDIGITS_MAX = 5;
+export declare const DEFAULT_IDDIGITS = 5;
+export declare const DEFAULT_ID = 0;
+export declare const MANUAL_ID = 999999999;
+export declare const DEFAULT_SLAVESTATE_TIMEOUT = 20;
+export declare const PAUSED_SLAVESTATE_TIMEOUT = 220;
+export declare const INUSE_SLAVESTATE_TIMEOUT = 6;
+export declare const IDLE_SLAVESTATE_TIMEOUT = 30;
+export declare const BASE_YEAR = 1900;
+export declare const DEFAULT_STATUSUPDATE_INTERVAL = 256;
+export declare const DEFAULT_CMDUPLIST_INTERVAL = 256;

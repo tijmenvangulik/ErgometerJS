@@ -1,0 +1,3 @@
+import { registerStandardProprietarySetConfigResponse } from "../../command_core.js";
+registerStandardProprietarySetConfigResponse("setAuthenticationPassword", 26 /* defs.PM_LONG_PUSH_CFG_CMDS.PM_SET_AUTHENPASSWORD */, (params) => { return params.hwAddress.slice(0, 4).concat(params.password.slice(0, 8)); }, (data) => { return data.getUint8(0); });
+//# sourceMappingURL=setAuthenticationPassword.js.map

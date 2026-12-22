@@ -1,3 +1,14 @@
+- 1.8.0
+  * The source now uses modules (import/export) instead of namespaces. You can import the library: `import { PerformanceMonitorBle, csafe } from "ergometer-js"`.
+  * `require("ergometer-js")` now returns the library, it was an empty object.
+  * Bundlers leave out the parts of the library which are not used, like enums.
+  * Every csafe command has its own source file, in `api/typescript/ergometer/csafe/commands`.
+  * The debug demos and the web bluetooth demo import the library source, `npm run watch:demo -- <demo>` rebuilds them after every change.
+  * `ergometer.js`, `ergometer.min.js` and `ergometer.d.ts` are still there with the same `ergometer.*` namespaces, they are now made from the modules.
+  * Existing members of the namespaces can not be replaced any more (like `ergometer.ble.hasWebBlueTooth=...`). Adding your own members or csafe commands still works.
+  * The enums (like `WorkoutType`) are also available at runtime when you import the library.
+  * `npm test` compares the namespace version with version 1.7.2.
+  * The debug demos use `ergometer.js` with a source map, they do not compile the source of the library any more.
 - 1.7.2
   * Breaking: removed `authenticate()`, `authenticationPassword` and `authenticated` from the monitor classes, and the automatic authentication on connect. Authenticate with the csafe buffer commands `getHardwareAddress` and `setAuthenticationPassword` (see the README), they work over USB and Bluetooth.
   * Demos: the web usb debug and web bluetooth demo authenticate with these csafe buffer commands (password field and Authenticate button).

@@ -23,7 +23,9 @@
  * limitations under the License.
  */
 
-class Demo {
+import * as ergometer from "../../../api/typescript/ergometer/index.js";
+
+export class Demo {
     
     private _performanceMonitor : ergometer.PerformanceMonitorUsb;
 
@@ -62,7 +64,7 @@ class Demo {
             var indexstr=<string>$('#devices').val();
             if (indexstr) {
                 var index=parseInt(indexstr) ;
-                if (index=>0 && self._foundDevices && self._foundDevices.length>0)
+                if (index>=0 && self._foundDevices && self._foundDevices.length>0)
                    self.performanceMonitor.connectToDevice(self._foundDevices[index])
                    .then(this.connected.bind(self))
                    .catch(self.showError.bind(this)) 

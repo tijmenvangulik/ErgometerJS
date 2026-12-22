@@ -22,7 +22,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-class Demo {
+import * as ergometer from "../../../api/typescript/ergometer/index.js";
+import { row100meter } from "./recordings/row100meter.js";
+
+export class Demo {
 
     private _performanceMonitor : ergometer.PerformanceMonitorBle;
     private _lastDeviceName : string = null;
@@ -107,7 +110,7 @@ class Demo {
     }
 
     public replay100meter() {
-        this.performanceMonitor.replay(ergometer.recording.row100meter);
+        this.performanceMonitor.replay(row100meter);
         this.startScan();//start scan will receive every thing from the recording, and start the connection sequence
 
     }

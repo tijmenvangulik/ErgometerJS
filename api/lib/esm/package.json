@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "sideEffects": [
+    "./csafe/commands/index.js",
+    "./csafe/commands/*/*.js"
+  ]
+}

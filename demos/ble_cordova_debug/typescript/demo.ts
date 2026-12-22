@@ -23,7 +23,9 @@
  * limitations under the License.
  */
 
-class Demo {
+import * as ergometer from "../../../api/typescript/ergometer/index.js";
+
+export class Demo {
     
     private _performanceMonitor : ergometer.PerformanceMonitorBle;
     private _lastDeviceName : string = null;

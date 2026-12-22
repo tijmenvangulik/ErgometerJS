@@ -7,10 +7,12 @@
  * frame start, checksum, end and the wrapper bytes included. Responses may span more packets.
  * All tests below are small enough for bluetooth, except the ones marked usbOnly.
  */
+import * as ergometer from "../../api/typescript/ergometer/index.js";
+
 type CsafeTestBuild = (buffer : ergometer.csafe.IBuffer, show : (value : any)=>void)=>ergometer.csafe.IBuffer;
 type CsafeTest = [string, CsafeTestBuild];
 
-class CsafeTests {
+export class CsafeTests {
 
     constructor(private monitor : ergometer.PerformanceMonitorBase,
                 private log : (text : string)=>void,

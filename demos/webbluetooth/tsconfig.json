@@ -1,24 +1,26 @@
 {
+  "//": "only type checks, demos/build.js bundles the demo with the library source (api/typescript/ergometer)",
   "compilerOptions": {
-    "module": "system",
-    "target": "es6",
-    "sourceMap": true,
-    "outFile": "app.js",
+    "module": "es2015",
+    "moduleResolution": "bundler",
+    "target": "es2015",
+    "noEmit": true,
     "lib": [
       "es6",
       "es2015",
-      "dom"]
+      "dom"
+    ]
   },
-  "exclude": [
-    "node_modules"
-  ],
-  "filesGlob": [
-  ],
   "files": [
-    "typescript/typings/ergometer.d.ts",
+    "../../api/typescript/typings/bleat.classic.d.ts",
+    "../../api/typescript/typings/webbluetooth.d.ts",
+    "../../api/typescript/typings/simpleBLE.d.ts",
+    "../../api/typescript/typings/nodehid.d.ts",
+    "../../api/typescript/typings/webhid.d.ts",
+    "../../api/typescript/typings/cordova.d.ts",
+    "../../api/typescript/typings/UsbHid.d.ts",
+    "../../api/typescript/typings/ble.central.d.ts",
     "typescript/typings/jquery.d.ts",
-    "../shared/csafeTests.ts",
-    "typescript/demo.ts",
     "typescript/app.ts"
   ]
 }

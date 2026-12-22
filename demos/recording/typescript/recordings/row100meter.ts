@@ -2,9 +2,7 @@
  * Created by tijmen on 06-03-16.
  */
 
-    module ergometer.recording {
-
-        export const row100meter =
+export const row100meter =
             [
                 {
                     "timeStamp": 2,
@@ -4612,4 +4610,3 @@
                     "eventType": "disconnect"
                 }
             ];
-    }

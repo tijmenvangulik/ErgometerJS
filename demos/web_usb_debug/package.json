@@ -4,8 +4,8 @@
   "description": "A minimal ergometer application for web hid (usb)",
   "main": "main.js",
   "scripts": {
-    "build": "../../node_modules/.bin/tsc -p .",
-    "watch": "../../node_modules/.bin/tsc --watch"
+    "build": "node ../build.js web_usb_debug",
+    "watch": "node ../build.js web_usb_debug --watch"
   },
   "repository": {
     "type": "git",

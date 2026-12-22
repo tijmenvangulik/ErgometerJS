@@ -94,24 +94,58 @@ to build the driver and the demo from the original typescript source. (not requi
 npm run build
 ```
 
-after the build the driver will be located in
+after the build the driver is in `api/lib`:
 
-```
-driver\lib\ergometer.js
-```
+| File or folder | What it is | Used for |
+|---|---|---|
+| `ergometer.js`, `ergometer.min.js` | one script, everything is in the global namespace `ergometer` (and `bleCentral`) | a script tag, apps without modules |
+| `ergometer.js.map` | source map of `ergometer.js` | debugging in the typescript source |
+| `ergometer.d.ts` | type definitions of the global namespace | typescript apps which use the script |
+| `esm/` | ES modules (`import`/`export`), with type definitions (`.d.ts`) next to every file | bundlers (vite, webpack, rollup, esbuild ...), node with `import`, `<script type="module">` |
+| `cjs/` | the same modules as CommonJS (`require`), with type definitions | node or older tools which use `require` |
 
-the description of the interface can be viewed as type script definition file. (this is generated from the source)
+The `.d.ts` files are made from the source, they describe the interface.
 
-```
-driver\lib\ergometer.d.ts
-```
+## Which version is used
 
-To use the library you need all the files in the lib directory and include it in your cordova phone gab app
+Installed with npm, the `exports` in `package.json` pick the right version, you only use the package name `ergometer-js`:
+
+| Your project | Gets |
+|---|---|
+| `import ... from "ergometer-js"` (bundlers, node, typescript) | `esm/index.js` |
+| `require("ergometer-js")` | `cjs/index.js` |
+| older bundlers which do not read `exports` (webpack 4, rollup 2) | `esm/index.js`, through the `module` field |
+| tools which only read `main` | `ergometer.js` |
+
+Good to know:
+
+* In typescript use `moduleResolution` `bundler` or `nodenext` (or `node16`). With the old `node` (`node10`) setting typescript
+  only finds the global `ergometer.d.ts`, then `import` gives an error.
+* Bundlers leave out the parts of the library which you do not use, also unused enums. The csafe commands are always included,
+  every monitor has all of them.
+* The enums (like `WorkoutType`) are real objects in `esm/` and `cjs/`, so they also work in tools which compile file by file
+  (vite, esbuild, babel). In `ergometer.js` they only exist as type definitions, the values are already filled in.
+* A browser can load `esm/index.js` without a bundler (`<script type="module">`), but it then fetches about 150 small files.
+  Use `ergometer.min.js` or a bundler for a real app.
+* Deep imports like `ergometer-js/api/lib/esm/csafe/index.js` work, but only the package name itself is the stable interface.
+
+## Use it without npm
+
+Copy `ergometer.js` (or `ergometer.min.js`) to your app, for example a cordova app, and add a script tag:
 
 ```html
 <script src="libs/ergometer.js"></script>
-<script src="libs/jquery/jquery.js"></script>
 ```
+
+Or copy the `esm` folder and import it as a module:
+
+```html
+<script type="module">
+  import { PerformanceMonitorBle } from "./libs/esm/index.js";
+  const performanceMonitor = new PerformanceMonitorBle();
+</script>
+```
+
 # npm
 
 You can also install ergometer-js as package using npm with the command:
@@ -119,6 +153,61 @@ You can also install ergometer-js as package using npm with the command:
   npm install ergometer-js
 ```
 This npm package only includes the files for web usage for nodejs third party libraries are required
+
+## Import the library
+
+Projects with a bundler (vite, webpack, esbuild ...) can import what they need. The namespaces `csafe`, `ble`, `usb`,
+`utils` and `pubSub` can be imported by name:
+
+```typescript
+import { PerformanceMonitorBle, MonitorConnectionState, WorkoutType, csafe } from "ergometer-js";
+
+const performanceMonitor = new PerformanceMonitorBle();
+```
+
+Use `const { PerformanceMonitorBle } = require("ergometer-js")` in projects without modules.
+
+In typescript use `moduleResolution` `bundler` or `nodenext`.
+
+## Use the global namespace
+
+With a script tag everything is in the global `ergometer`, the examples below are written this way. For the type definitions add
+`node_modules/ergometer-js/api/lib/ergometer.d.ts` to the files of your tsconfig.json.
+
+```html
+<script src="node_modules/ergometer-js/api/lib/ergometer.js"></script>
+```
+
+```typescript
+const performanceMonitor = new ergometer.PerformanceMonitorBle();
+```
+
+`ergometer.X` in the examples is the same as an imported `X`, and `ergometer.csafe.X` is `csafe.X` after importing `csafe`.
+
+# Development
+
+The source is in `api/typescript/ergometer`, `index.ts` exports everything.
+
+* `npm run build:api` builds the modules, the global script and the type definitions. `npm run watch:api` does this after every change.
+* `npm test` checks that the global script is compatible with version 1.7.2 (run `build:api` first).
+* Every csafe command has its own file in `api/typescript/ergometer/csafe/commands`, in a folder per subject. To add a command, copy a
+  file which looks like it, give it the name of the command and add it to the `index.ts` of that folder.
+
+## Debug the library in a demo
+
+These demos import the library source directly, so you can change and debug the library in them: `recording`, `web_usb_debug`,
+`webbluetooth`, `usb_electron_debug`, `ble_cordova_debug` and `usb_cordova_debug`. `demos/build.js` bundles a demo together with the
+library source into the script of the demo (with esbuild), with a source map to the real `.ts` files.
+
+```sh
+npm run watch:demo -- web_usb_debug
+```
+
+builds the demo again after every change of the demo or the library, in about 0.1 second. Reload the demo to run the new code.
+Breakpoints in the `.ts` files of `api/typescript/ergometer` work in the browser and in VS Code. In watch mode the types are not
+checked, your editor shows type errors. `npm run build:web_usb_debug` (or `npm run build` in the demo folder) also checks the types.
+
+`simple_electron` and `usb_electron` use the built `ergometer.js`, like an app with a script tag.
 
 # Usage for Bluetooth (BLE)                                                                                                                                                                                                                            
 Create this class to acCess the performance data
@@ -666,7 +755,7 @@ An example how to connect to an older PM3-4 monitor using usb. Blue tooth native
 
 [demos/usb_electron](demos/usb_electron/README.md)
 
-Version which includes all the ergometer js source for debuging purpose.
+Version with the source map of ergometer.js, so you can debug the typescript source of the library.
 
 [demos/usb_electron_debug](demos/usb_electron_debug/README.md)
 
@@ -685,8 +774,7 @@ for cordova I have created an usb hid plugin which needs to be installed
 
   https://github.com/tijmenvangulik/cordova-usb-hid
 
-The demo compiles by including the original source code. This is good for debugging. It is better to
-include the lib when you only the lib.
+The demo includes ergometer.js with its source map, so you can debug the typescript source of the library.
 
 This sample also includes an example how to connect to an heart rate device directly using the HeartRateMonitorBle class. This is usefull for connecting to a PM3 device which does not have heart rate support.
 

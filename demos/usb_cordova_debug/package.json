@@ -13,7 +13,8 @@
         "pluginupdate": "npm run  reinstallplugin && npm run  prepare",
         "adb_tcp": "adb tcpip 5555",
         "adb_debug": "adb connect 192.168.1.12",
-        "build": "tsc"
+        "build": "node ../build.js usb_cordova_debug",
+        "watch": "node ../build.js usb_cordova_debug --watch"
     },
     "author": "Apache Cordova Team",
     "license": "Apache-2.0",

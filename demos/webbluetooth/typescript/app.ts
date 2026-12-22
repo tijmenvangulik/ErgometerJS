@@ -24,7 +24,8 @@
  * limitations under the License.
  */
 
-/// <reference path="demo.ts"/>
+import { Demo } from "./demo.js";
+
 class App {
 
   private _demo : Demo ;

@@ -22,7 +22,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-class Demo {
+import * as ergometer from "../../../api/typescript/ergometer/index.js";
+import { CsafeTests } from "../../shared/csafeTests.js";
+
+export class Demo {
 
     private _performanceMonitor : ergometer.PerformanceMonitorUsb;
     public get performanceMonitor(): ergometer.PerformanceMonitorUsb {
