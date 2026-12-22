@@ -1,24 +1,29 @@
 Cordova usb hid plugin for android
 
-# thanks
+# Thanks
 this plugin is a merge of two existing plugin and some features which I needed to communicate for Hid.
 
     https://www.npmjs.com/package/cordova-plugin-usbserial
 
     https://github.com/noconsulting/cordova-plugin-hid-usb/blob/master/src/android/fr/noconsulting/UsbHid.java
 
-
-# usage
+Status reports are provided by artec-kk
+    https://github.com/artec-kk/cordova-usb-hid/tree/artec
+    
+# Usage
 
 add the plugin to cordova:
 
     cordova plugin add https://github.com/tijmenvangulik/cordova-usb-hid.git
 
-# example
+or npm : 
+  https://www.npmjs.com/package/cordova-plugin-usb-hid
+
+# Example
 
 In this example I open an read/write connection with 121 package size. The data is csafe specific replace it with data for your device. The example picks the first device. You could do here more complex filtering.
 
-using async await
+using async await with a callback continously reading the data
 
 ```typescript
 
@@ -26,44 +31,72 @@ using async await
                 console.log("received "+buf2hex(response));
     });
     var devices=await cordova.plugins.UsbHid.enumerateDevices();
+    if (devices.length==0) throw "Device not found";
     await cordova.plugins.UsbHid.requestPermission(devices[0]);
     await cordova.plugins.UsbHid.open({
                                   packetSize:121,
                                   skippFirstByteZero:true,
-                                  timeout:1000});
+                                  writeTimeout:500});
     var data= new Uint8Array([0x02,0xF0,0xFD,0x00,0x80,0x80,0xF2]);
     await cordova.plugins.UsbHid.write(data)
     
 ```
-same example using promises
+
+using async await and a writeRead routine sending one package and waiting for the result.
 
 ```typescript
-    var errorHandler=(e)=>{console.error(e)};
+
+    var devices=await cordova.plugins.UsbHid.enumerateDevices();
+    if (devices.length==0) throw "Device not found";
+    await cordova.plugins.UsbHid.requestPermission(devices[0]);
+    await cordova.plugins.UsbHid.open({
+                                  packetSize:121,
+                                  skippFirstByteZero:true,
+                                  writeTimeout:500,
+                                  readTimeout:1000});
+    var data= new Uint8Array([0x02,0xF0,0xFD,0x00,0x80,0x80,0xF2]);
+    var response = await cordova.plugins.UsbHid.writeRead(data);
+    console.log("received "+buf2hex(response));;
+    
+```
+
+same example using promises and an read callback handler
+
+```typescript
+
     cordova.plugins.UsbHid.registerReadCallback((response)=>{
                 console.log("received "+buf2hex(response));
-    })
-    .then(()=>{
-        cordova.plugins.UsbHid.enumerateDevices()
-        .then(devices=>{
-            console.log("Devices :"+JSON.stringify(devices));
-            if (devices.length>0) {
-                cordova.plugins.UsbHid.requestPermission(devices[0])
-                .then(()=>{
-                    cordova.plugins.UsbHid.open({
+    }).then(()=>{
+        return cordova.plugins.UsbHid.enumerateDevices();
+    }).then((devices)=>{
+        console.log("Devices :"+JSON.stringify(devices));
+        if (devices.length>0) 
+            return cordova.plugins.UsbHid.requestPermission(devices[0]);
+        else return Promise.reject("device not found");  
+    }).then(()=>{
+        return cordova.plugins.UsbHid.open({
                         packetSize:121,
                         skippFirstByteZero:true,
-                        timeout:1000})                        
-                    .then(()=>{                         
-                        var data= new Uint8Array([0x02,0xF0,0xFD,0x00,0x80,0x80,0xF2]);
-                        cordova.plugins.UsbHid.write(data)
-                        .catch(errorHandler);
-                    }).catch(errorHandler);
-                }).catch(errorHandler);
-            }
-        }).catch(errorHandler);
-    }).catch(errorHandler);
+                        timeout:1000})   
+    }).then(()=>{
+        var data= new Uint8Array([0x02,0xF0,0xFD,0x00,0x80,0x80,0xF2]);
+        cordova.plugins.UsbHid.write(data)
+    }).catch((e)=>{console.error(e)});    
+        
 ```
-# api type definitions
+
+Use the getFeatureReport and SetFeatureReport functions for report management. For example:
+When you do not define the reportId you will request report 0
+
+```typescript
+
+var buffer=await cordova.plugins.UsbHid.getFeatureReport({reportId:1});
+
+await cordova.plugins.UsbHid.setFeatureReport(buffer,{reportId:1});
+
+```
+
+# Api type definitions
 
 The typescript type definitions can be found [here](www/UsbHid.d.ts) 
 
@@ -75,6 +108,7 @@ The typescript type definitions can be found [here](www/UsbHid.d.ts)
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
+            <uses-feature android:name="android.hardware.usb.host" />
         </config-file>
         <resource-file src="device_filter.xml" target="res/xml/device_filter.xml" />
 ```
@@ -102,3 +136,4 @@ declare interface CordovaPlugins {
 
 declare var cordova: Cordova;
 ```
+

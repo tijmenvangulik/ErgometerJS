@@ -14,21 +14,40 @@ declare namespace cordova_usb_hid {
     }
     interface OpenOptions {
         packetSize?: number;
-        timeout?: number;
         skippZeroResults?: boolean;
         skippFirstByteZero?: boolean;
+        readTimeout?: number;
+        writeTimeout?: number;
     }
     interface WriteOptions {
         packetsize?: number;
-        timeout?: number;
+        writeTimeout?: number;
+    }
+    interface WriteReadOptions {
+        packetsize?: number;
+        readTimeout?: number;
+        writeTimeout?: number;
+    }
+    interface GetFeatureOptions {
+        reportId?: number;
+        packetsize?: number;
+        readTimeout?: number;
+    }
+    interface SetFeatureOptions {
+        reportId?: number;
+        packetsize?: number;
+        writeTimeout?: number;
     }
     class UsbHidPlugin {
         enumerateDevices(): Promise<UsbHidDevices>;
         requestPermission(device: UsbHidDevice): Promise<void>;
         open(opts?: OpenOptions): Promise<void>;
         write(data: ArrayBuffer, opts?: WriteOptions): Promise<void>;
+        writeRead(data: ArrayBuffer, opts?: WriteReadOptions): Promise<ArrayBuffer>;
         close(): Promise<void>;
-        registerReadCallback(readCallback: ReadCallBack): Promise<ArrayBuffer>;
+        registerReadCallback(readCallback: ReadCallBack): Promise<void>;
+        getFeatureReport(opts?: GetFeatureOptions): Promise<ArrayBuffer>;
+        setFeatureReport(data: ArrayBuffer, opts?: SetFeatureOptions): Promise<void>;
     }
 }
 interface CordovaPlugins {

@@ -6,7 +6,7 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // api/typescript/ergometer/pubsub.ts
+  // ../../api/typescript/ergometer/pubsub.ts
   var pubsub_exports = {};
   __export(pubsub_exports, {
     Event: () => Event,
@@ -133,7 +133,7 @@
   __name(_Event, "Event");
   var Event = _Event;
 
-  // api/typescript/ergometer/monitorBase.ts
+  // ../../api/typescript/ergometer/monitorBase.ts
   var _MonitorBase = class _MonitorBase {
     constructor() {
       this._logEvent = new Event();
@@ -243,7 +243,7 @@
   __name(_MonitorBase, "MonitorBase");
   var MonitorBase = _MonitorBase;
 
-  // api/typescript/ergometer/csafe/index.ts
+  // ../../api/typescript/ergometer/csafe/index.ts
   var csafe_exports = {};
   __export(csafe_exports, {
     CommandManagager: () => CommandManagager,
@@ -267,7 +267,7 @@
     uint32ToBytesMSB: () => uint32ToBytesMSB
   });
 
-  // api/typescript/ergometer/csafe/typedefinitions.ts
+  // ../../api/typescript/ergometer/csafe/typedefinitions.ts
   var typedefinitions_exports = {};
   __export(typedefinitions_exports, {
     ACK_FLG: () => ACK_FLG,
@@ -941,7 +941,7 @@
   var DEFAULT_STATUSUPDATE_INTERVAL = 256;
   var DEFAULT_CMDUPLIST_INTERVAL = 256;
 
-  // api/typescript/ergometer/utils.ts
+  // ../../api/typescript/ergometer/utils.ts
   var utils_exports = {};
   __export(utils_exports, {
     FunctionQueue: () => FunctionQueue,
@@ -958,7 +958,7 @@
     valueToNullValue: () => valueToNullValue
   });
 
-  // api/typescript/ergometer/functionQueue.ts
+  // ../../api/typescript/ergometer/functionQueue.ts
   var _FunctionQueue = class _FunctionQueue {
     constructor(maxPendingPromises, maxQueuedPromises) {
       this.maxPendingPromises = Infinity;
@@ -1061,7 +1061,7 @@
   __name(_FunctionQueue, "FunctionQueue");
   var FunctionQueue = _FunctionQueue;
 
-  // api/typescript/ergometer/utils.ts
+  // ../../api/typescript/ergometer/utils.ts
   function getByte(value, byteIndex) {
     return value >> byteIndex * 8 & 255;
   }
@@ -1137,7 +1137,7 @@
   }
   __name(promiseAllSync, "promiseAllSync");
 
-  // api/typescript/ergometer/csafe/command_core.ts
+  // ../../api/typescript/ergometer/csafe/command_core.ts
   var SlaveState = /* @__PURE__ */ ((SlaveState2) => {
     SlaveState2[SlaveState2["ERROR"] = 0] = "ERROR";
     SlaveState2[SlaveState2["READY"] = 1] = "READY";
@@ -1359,7 +1359,7 @@
   }
   __name(uint16ToBytesMSB, "uint16ToBytesMSB");
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getAvgHeartRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getAvgHeartRate.ts
   registerStandardProprietaryGetData(
     "getAvgHeartRate",
     182 /* PM_GET_AVG_HEARTRATE */,
@@ -1368,7 +1368,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getEndingAvgHeartRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getEndingAvgHeartRate.ts
   registerStandardProprietaryGetData(
     "getEndingAvgHeartRate",
     183 /* PM_GET_ENDING_AVG_HEARTRATE */,
@@ -1377,7 +1377,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getExtendedHeartRateMonitor.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getExtendedHeartRateMonitor.ts
   registerStandardProprietaryGetConfig(
     "getExtendedHeartRateMonitor",
     234 /* PM_GET_EXTENDED_HRM */,
@@ -1386,7 +1386,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getHeartRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getHeartRate.ts
   registerStandardShortGet(
     "getHeartRate",
     176 /* GETHRCUR_CMD */,
@@ -1396,7 +1396,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getHeartRateMonitor.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getHeartRateMonitor.ts
   registerStandardProprietaryGetConfig(
     "getHeartRateMonitor",
     132 /* PM_GET_HRM */,
@@ -1405,7 +1405,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getHeartRateState.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getHeartRateState.ts
   registerStandardProprietaryGetData(
     "getHeartRateState",
     195 /* PM_GET_HEARTRATESTATE */,
@@ -1414,7 +1414,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getHeartbeatData.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getHeartbeatData.ts
   registerStandardProprietaryGetData(
     "getHeartbeatData",
     108 /* PM_GET_HEARTBEATDATA */,
@@ -1430,7 +1430,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/getRestAvgHeartRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/getRestAvgHeartRate.ts
   registerStandardProprietaryGetData(
     "getRestAvgHeartRate",
     184 /* PM_GET_REST_AVG_HEARTRATE */,
@@ -1439,7 +1439,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/heartRate/setExtendedHeartRateMonitor.ts
+  // ../../api/typescript/ergometer/csafe/commands/heartRate/setExtendedHeartRateMonitor.ts
   registerStandardProprietarySetData(
     "setExtendedHeartRateMonitor",
     58 /* PM_SET_EXTENDED_HRM */,
@@ -1448,7 +1448,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getBatteryLevelPercent.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getBatteryLevelPercent.ts
   registerStandardProprietaryGetConfig(
     "getBatteryLevelPercent",
     151 /* PM_GET_BATTERYLEVELPERCENT */,
@@ -1457,7 +1457,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getDateTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getDateTime.ts
   registerStandardProprietaryGetConfig(
     "getDateTime",
     133 /* PM_GET_DATETIME */,
@@ -1467,7 +1467,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getDisplayType.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getDisplayType.ts
   registerStandardProprietaryGetConfig(
     "getDisplayType",
     138 /* PM_GET_DISPLAYTYPE */,
@@ -1476,7 +1476,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getDisplayUnits.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getDisplayUnits.ts
   registerStandardProprietaryGetConfig(
     "getDisplayUnits",
     139 /* PM_GET_DISPLAYUNITS */,
@@ -1485,7 +1485,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getErgMachineType.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getErgMachineType.ts
   registerStandardProprietaryGetConfig(
     "getErgMachineType",
     237 /* PM_GET_ERGMACHINETYPE */,
@@ -1494,7 +1494,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getFirmwareVersion.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getFirmwareVersion.ts
   registerStandardProprietaryGetConfig(
     "getFirmwareVersion",
     128 /* PM_GET_FW_VERSION */,
@@ -1503,7 +1503,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getGameScore.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getGameScore.ts
   registerStandardProprietaryGetData(
     "getGameScore",
     120 /* PM_GET_GAME_SCORE */,
@@ -1515,7 +1515,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getHardwareAddress.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getHardwareAddress.ts
   registerStandardProprietaryGetConfig(
     "getHardwareAddress",
     130 /* PM_GET_HW_ADDRESS */,
@@ -1524,7 +1524,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getHardwareVersion.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getHardwareVersion.ts
   registerStandardProprietaryGetConfig(
     "getHardwareVersion",
     129 /* PM_GET_HW_VERSION */,
@@ -1533,7 +1533,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getLanguageType.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getLanguageType.ts
   registerStandardProprietaryGetConfig(
     "getLanguageType",
     140 /* PM_GET_LANGUAGETYPE */,
@@ -1542,7 +1542,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getOdometer.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getOdometer.ts
   registerStandardShortGet(
     "getOdometer",
     155 /* GETODOMETER_CMD */,
@@ -1551,7 +1551,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getSerialNumber.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getSerialNumber.ts
   registerStandardShortGet(
     "getSerialNumber",
     148 /* GETSERIAL_CMD */,
@@ -1560,7 +1560,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getUIEvents.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getUIEvents.ts
   registerStandardProprietaryGetData(
     "getUIEvents",
     109 /* PM_GET_UI_EVENTS */,
@@ -1572,7 +1572,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getUnits.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getUnits.ts
   registerStandardShortGet(
     "getUnits",
     147 /* GETUNITS_CMD */,
@@ -1581,7 +1581,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/getVersion.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/getVersion.ts
   commandManager.register((buffer, monitor) => {
     buffer.getVersion = function(params) {
       buffer.addRawCommand({
@@ -1602,7 +1602,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/monitor/setAuthenticationPassword.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setAuthenticationPassword.ts
   registerStandardProprietarySetConfigResponse(
     "setAuthenticationPassword",
     26 /* PM_SET_AUTHENPASSWORD */,
@@ -1614,7 +1614,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setDate.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setDate.ts
   registerStandardSet(
     "setDate",
     18 /* SETDATE_CMD */,
@@ -1623,7 +1623,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setDateTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setDateTime.ts
   registerStandardProprietarySetConfig(
     "setDateTime",
     34 /* PM_SET_DATETIME */,
@@ -1635,7 +1635,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setDisplayString.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setDisplayString.ts
   registerStandardProprietarySetData(
     "setDisplayString",
     53 /* PM_SET_DISPLAYSTRING */,
@@ -1645,7 +1645,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setGameParams.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setGameParams.ts
   registerStandardProprietarySetData(
     "setGameParams",
     56 /* PM_SET_GAMEPARAMS */,
@@ -1654,7 +1654,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setLanguageType.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setLanguageType.ts
   registerStandardProprietarySetConfig(
     "setLanguageType",
     35 /* PM_SET_LANGUAGETYPE */,
@@ -1663,7 +1663,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setLedBacklight.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setLedBacklight.ts
   registerStandardProprietarySetData(
     "setLedBacklight",
     59 /* PM_SET_LEDBACKLIGHT */,
@@ -1674,7 +1674,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setScreenErrorMode.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setScreenErrorMode.ts
   registerStandardProprietarySetConfig(
     "setScreenErrorMode",
     39 /* PM_SET_SCREENERRORMODE */,
@@ -1683,7 +1683,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/monitor/setTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/monitor/setTime.ts
   registerStandardSet(
     "setTime",
     17 /* SETTIME_CMD */,
@@ -1692,7 +1692,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getLastSplitDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getLastSplitDistance.ts
   registerStandardProprietaryGetData(
     "getLastSplitDistance",
     188 /* PM_GET_LASTSPLITDISTANCE */,
@@ -1701,7 +1701,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getLastSplitTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getLastSplitTime.ts
   registerStandardProprietaryGetData(
     "getLastSplitTime",
     186 /* PM_GET_LASTSPLITTIME */,
@@ -1710,7 +1710,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitAvg500mPace.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitAvg500mPace.ts
   registerStandardProprietaryGetData(
     "getSplitAvg500mPace",
     171 /* PM_GET_SPLIT_AVG_500MPACE */,
@@ -1719,7 +1719,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitAvgCaloricBurnRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitAvgCaloricBurnRate.ts
   registerStandardProprietaryGetData(
     "getSplitAvgCaloricBurnRate",
     173 /* PM_GET_SPLIT_AVG_CALORICBURNRATE */,
@@ -1728,7 +1728,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitAvgCalories.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitAvgCalories.ts
   registerStandardProprietaryGetData(
     "getSplitAvgCalories",
     174 /* PM_GET_SPLIT_AVG_CALORIES */,
@@ -1737,7 +1737,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitAvgPower.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitAvgPower.ts
   registerStandardProprietaryGetData(
     "getSplitAvgPower",
     172 /* PM_GET_SPLIT_AVG_POWER */,
@@ -1746,7 +1746,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitAvgStrokeRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitAvgStrokeRate.ts
   registerStandardProprietaryGetData(
     "getSplitAvgStrokeRate",
     180 /* PM_GET_SPLIT_AVG_STROKERATE */,
@@ -1755,7 +1755,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitDistance.ts
   registerStandardProprietaryGetData(
     "getSplitDistance",
     187 /* PM_GET_SPLITDISTANCE */,
@@ -1764,7 +1764,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/split/getSplitTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/split/getSplitTime.ts
   registerStandardProprietaryGetData(
     "getSplitTime",
     185 /* PM_GET_SPLITTIME */,
@@ -1773,10 +1773,10 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/badId.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/badId.ts
   registerStandardShortCommand("badId", 136 /* BADID_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/getErrorCode.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/getErrorCode.ts
   registerStandardShortGet(
     "getErrorCode",
     156 /* GETERRORCODE_CMD */,
@@ -1785,7 +1785,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/getOperationalState.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/getOperationalState.ts
   registerStandardProprietaryGetConfig(
     "getOperationalState",
     143 /* PM_GET_OPERATIONALSTATE */,
@@ -1794,7 +1794,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/getRowingState.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/getRowingState.ts
   registerStandardProprietaryGetConfig(
     "getRowingState",
     147 /* PM_GET_ROWINGSTATE */,
@@ -1803,7 +1803,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/getScreenStateStatus.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/getScreenStateStatus.ts
   registerStandardProprietaryGetConfig(
     "getScreenStateStatus",
     134 /* PM_GET_SCREENSTATESTATUS */,
@@ -1812,7 +1812,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/getStatus.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/getStatus.ts
   commandManager.register((buffer, monitor) => {
     buffer.getStatus = function(params) {
       buffer.addRawCommand({
@@ -1830,25 +1830,25 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/state/goFinished.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/goFinished.ts
   registerStandardShortCommand("goFinished", 134 /* GOFINISHED_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/goHaveId.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/goHaveId.ts
   registerStandardShortCommand("goHaveId", 131 /* GOHAVEID_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/goIdle.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/goIdle.ts
   registerStandardShortCommand("goIdle", 130 /* GOIDLE_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/goInUse.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/goInUse.ts
   registerStandardShortCommand("goInUse", 133 /* GOINUSE_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/goReady.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/goReady.ts
   registerStandardShortCommand("goReady", 135 /* GOREADY_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/reset.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/reset.ts
   registerStandardShortCommand("reset", 129 /* RESET_CMD */);
 
-  // api/typescript/ergometer/csafe/commands/state/setScreenState.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/setScreenState.ts
   registerStandardProprietarySetConfig(
     "setScreenState",
     19 /* PM_SET_SCREENSTATE */,
@@ -1857,7 +1857,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/state/setTimeout.ts
+  // ../../api/typescript/ergometer/csafe/commands/state/setTimeout.ts
   registerStandardSet(
     "setTimeout",
     19 /* SETTIMEOUT_CMD */,
@@ -1866,7 +1866,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getCadence.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getCadence.ts
   registerStandardShortGet(
     "getCadence",
     167 /* GETCADENCE_CMD */,
@@ -1875,7 +1875,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getDragFactor.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getDragFactor.ts
   commandManager.register((buffer, monitor) => {
     buffer.getDragFactor = function(params) {
       buffer.addRawCommand({
@@ -1891,7 +1891,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/stroke/getFlywheelSpeed.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getFlywheelSpeed.ts
   registerStandardProprietaryGetConfig(
     "getFlywheelSpeed",
     236 /* PM_GET_FLYWHEELSPEED */,
@@ -1900,7 +1900,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getPace.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getPace.ts
   registerStandardShortGet(
     "getPace",
     166 /* GETPACE_CMD */,
@@ -1909,7 +1909,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getPower.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getPower.ts
   registerStandardShortGet(
     "getPower",
     180 /* GETPOWER_CMD */,
@@ -1918,7 +1918,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getPowerCurve.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getPowerCurve.ts
   var receivePowerCurvePart = [];
   var currentPowerCurve = [];
   var peekValue = 0;
@@ -1977,7 +1977,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStroke500mPace.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStroke500mPace.ts
   registerStandardProprietaryGetData(
     "getStroke500mPace",
     168 /* PM_GET_STROKE_500MPACE */,
@@ -1986,7 +1986,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokeCaloricBurnRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokeCaloricBurnRate.ts
   registerStandardProprietaryGetData(
     "getStrokeCaloricBurnRate",
     170 /* PM_GET_STROKE_CALORICBURNRATE */,
@@ -1995,7 +1995,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokePower.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokePower.ts
   registerStandardProprietaryGetData(
     "getStrokePower",
     169 /* PM_GET_STROKE_POWER */,
@@ -2004,7 +2004,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokeRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokeRate.ts
   registerStandardProprietaryGetData(
     "getStrokeRate",
     179 /* PM_GET_STROKERATE */,
@@ -2013,7 +2013,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokeRateState.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokeRateState.ts
   registerStandardProprietaryGetData(
     "getStrokeRateState",
     192 /* PM_GET_STROKERATESTATE */,
@@ -2022,7 +2022,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokeState.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokeState.ts
   commandManager.register((buffer, monitor) => {
     buffer.getStrokeState = function(params) {
       buffer.addRawCommand({
@@ -2038,7 +2038,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/stroke/getStrokeStats.ts
+  // ../../api/typescript/ergometer/csafe/commands/stroke/getStrokeStats.ts
   commandManager.register((buffer, monitor) => {
     buffer.getStrokeStats = function(params) {
       buffer.addRawCommand({
@@ -2061,7 +2061,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/user/getUserId.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/getUserId.ts
   registerStandardShortGet(
     "getUserId",
     146 /* GETID_CMD */,
@@ -2070,7 +2070,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/getUserIdNumber.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/getUserIdNumber.ts
   registerStandardProprietaryGetConfig(
     "getUserIdNumber",
     84 /* PM_GET_USER_ID */,
@@ -2082,7 +2082,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/getUserIdString.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/getUserIdString.ts
   registerStandardProprietaryGetConfig(
     "getUserIdString",
     82 /* PM_GET_USERIDSTRING */,
@@ -2094,7 +2094,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/getUserInfo.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/getUserInfo.ts
   registerStandardShortGet(
     "getUserInfo",
     171 /* GETUSERINFO_CMD */,
@@ -2108,7 +2108,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/getUserProfile.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/getUserProfile.ts
   registerStandardProprietaryGetConfig(
     "getUserProfile",
     85 /* PM_GET_USER_PROFILE */,
@@ -2127,7 +2127,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/setUserIdNumber.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/setUserIdNumber.ts
   registerStandardProprietarySetConfig(
     "setUserIdNumber",
     41 /* PM_SET_USER_ID */,
@@ -2136,7 +2136,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/user/setUserProfile.ts
+  // ../../api/typescript/ergometer/csafe/commands/user/setUserProfile.ts
   registerStandardProprietarySetConfig(
     "setUserProfile",
     42 /* PM_SET_USER_PROFILE */,
@@ -2145,7 +2145,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getCalories.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getCalories.ts
   registerStandardShortGet(
     "getCalories",
     163 /* GETCALORIES_CMD */,
@@ -2155,7 +2155,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getDistance.ts
   registerStandardShortGet(
     "getDistance",
     161 /* GETHORIZONTAL_CMD */,
@@ -2164,7 +2164,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getHorizontal.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getHorizontal.ts
   registerStandardShortGet(
     "getHorizontal",
     161 /* GETHORIZONTAL_CMD */,
@@ -2174,7 +2174,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getLastRestDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getLastRestDistance.ts
   registerStandardProprietaryGetData(
     "getLastRestDistance",
     189 /* PM_GET_LASTRESTDISTANCE */,
@@ -2183,7 +2183,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getProgram.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getProgram.ts
   registerStandardShortGet(
     "getProgram",
     164 /* GETPROGRAM_CMD */,
@@ -2192,7 +2192,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getProjectedWorkDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getProjectedWorkDistance.ts
   registerStandardProprietaryGetData(
     "getProjectedWorkDistance",
     165 /* PM_GET_PROJECTED_WORKDISTANCE */,
@@ -2201,7 +2201,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getProjectedWorkTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getProjectedWorkTime.ts
   registerStandardProprietaryGetData(
     "getProjectedWorkTime",
     161 /* PM_GET_PROJECTED_WORKTIME */,
@@ -2210,7 +2210,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getRestDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getRestDistance.ts
   registerStandardProprietaryGetData(
     "getRestDistance",
     166 /* PM_GET_RESTDISTANCE */,
@@ -2219,7 +2219,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTargetPaceTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTargetPaceTime.ts
   registerStandardProprietaryGetData(
     "getTargetPaceTime",
     190 /* PM_GET_TARGETPACETIME */,
@@ -2228,7 +2228,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalAvg500mPace.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalAvg500mPace.ts
   registerStandardProprietaryGetData(
     "getTotalAvg500mPace",
     175 /* PM_GET_TOTAL_AVG_500MPACE */,
@@ -2237,7 +2237,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalAvgCaloricBurnRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalAvgCaloricBurnRate.ts
   registerStandardProprietaryGetData(
     "getTotalAvgCaloricBurnRate",
     177 /* PM_GET_TOTAL_AVG_CALORICBURNRATE */,
@@ -2246,7 +2246,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalAvgCalories.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalAvgCalories.ts
   registerStandardProprietaryGetData(
     "getTotalAvgCalories",
     178 /* PM_GET_TOTAL_AVG_CALORIES */,
@@ -2255,7 +2255,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalAvgPower.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalAvgPower.ts
   registerStandardProprietaryGetData(
     "getTotalAvgPower",
     176 /* PM_GET_TOTAL_AVG_POWER */,
@@ -2264,7 +2264,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalAvgStrokeRate.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalAvgStrokeRate.ts
   registerStandardProprietaryGetData(
     "getTotalAvgStrokeRate",
     181 /* PM_GET_TOTAL_AVG_STROKERATE */,
@@ -2273,7 +2273,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalRestDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalRestDistance.ts
   registerStandardProprietaryGetData(
     "getTotalRestDistance",
     167 /* PM_GET_TOTAL_RESTDISTANCE */,
@@ -2282,7 +2282,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalRestTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalRestTime.ts
   registerStandardProprietaryGetData(
     "getTotalRestTime",
     162 /* PM_GET_TOTAL_RESTTIME */,
@@ -2291,7 +2291,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getTotalWorkDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getTotalWorkDistance.ts
   registerStandardProprietaryGetData(
     "getTotalWorkDistance",
     164 /* PM_GET_TOTAL_WORKDISTANCE */,
@@ -2300,7 +2300,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWork.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWork.ts
   registerStandardShortGet(
     "getWork",
     160 /* GETTWORK_CMD */,
@@ -2310,7 +2310,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkDistance.ts
   commandManager.register((buffer, monitor) => {
     buffer.getWorkDistance = function(params) {
       buffer.addRawCommand({
@@ -2331,7 +2331,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkOther.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkOther.ts
   registerStandardProprietaryGetConfig(
     "getWorkOther",
     233 /* PM_GET_WORKOTHER */,
@@ -2340,7 +2340,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkTime.ts
   commandManager.register((buffer, monitor) => {
     buffer.getWorkTime = function(params) {
       buffer.addRawCommand({
@@ -2361,7 +2361,7 @@
     };
   });
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutDuration.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutDuration.ts
   registerStandardProprietaryGetConfig(
     "getWorkoutDuration",
     232 /* PM_GET_WORKOUTDURATION */,
@@ -2370,42 +2370,42 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalCount.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalCount.ts
   registerStandardGetConfig(
     "getWorkoutIntervalCount",
     159 /* PM_GET_WORKOUTINTERVALCOUNT */,
     (data) => data.getUint8(0)
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalRestTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalRestTime.ts
   registerStandardGetConfig(
     "getWorkoutIntervalRestTime",
     207 /* PM_GET_RESTTIME */,
     (data) => data.getUint16(0, true)
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalType.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutIntervalType.ts
   registerStandardGetConfig(
     "getWorkoutIntervalType",
     142 /* PM_GET_INTERVALTYPE */,
     (data) => data.getUint8(0)
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutState.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutState.ts
   registerStandardGetConfig(
     "getWorkoutState",
     141 /* PM_GET_WORKOUTSTATE */,
     (data) => data.getUint8(0)
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/getWorkoutType.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/getWorkoutType.ts
   registerStandardGetConfig(
     "getWorkoutType",
     137 /* PM_GET_WORKOUTTYPE */,
     (data) => data.getUint8(0)
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setConfigureWorkout.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setConfigureWorkout.ts
   registerStandardProprietarySetConfig(
     "setConfigureWorkout",
     20 /* PM_CONFIGURE_WORKOUT */,
@@ -2414,7 +2414,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setDistance.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setDistance.ts
   registerStandardSet(
     "setDistance",
     33 /* SETHORIZONTAL_CMD */,
@@ -2423,7 +2423,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setIntervalType.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setIntervalType.ts
   registerStandardProprietarySetConfig(
     "setIntervalType",
     23 /* PM_SET_INTERVALTYPE */,
@@ -2432,7 +2432,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setPower.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setPower.ts
   registerStandardSet(
     "setPower",
     52 /* SETPOWER_CMD */,
@@ -2441,7 +2441,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setProgram.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setProgram.ts
   registerStandardSet(
     "setProgram",
     36 /* SETPROGRAM_CMD */,
@@ -2450,7 +2450,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setRestDuration.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setRestDuration.ts
   registerStandardProprietarySetConfig(
     "setRestDuration",
     4 /* PM_SET_RESTDURATION */,
@@ -2459,7 +2459,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setSplitDuration.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setSplitDuration.ts
   registerStandardProprietarySetConfig(
     "setSplitDuration",
     5 /* PM_SET_SPLITDURATION */,
@@ -2468,7 +2468,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setTargetAverageWatt.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setTargetAverageWatt.ts
   registerStandardProprietarySetConfig(
     "setTargetAverageWatt",
     21 /* PM_SET_TARGETAVGWATTS */,
@@ -2477,7 +2477,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setTargetCaloriesPerHour.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setTargetCaloriesPerHour.ts
   registerStandardProprietarySetConfig(
     "setTargetCaloriesPerHour",
     22 /* PM_SET_TARGETCALSPERHR */,
@@ -2486,7 +2486,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setTargetPaceTime.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setTargetPaceTime.ts
   registerStandardProprietarySetConfig(
     "setTargetPaceTime",
     6 /* PM_SET_TARGETPACETIME */,
@@ -2495,7 +2495,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setTotalCalories.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setTotalCalories.ts
   registerStandardSet(
     "setTotalCalories",
     35 /* SETCALORIES_CMD */,
@@ -2504,7 +2504,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setWork.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setWork.ts
   registerStandardSet(
     "setWork",
     32 /* SETTWORK_CMD */,
@@ -2513,7 +2513,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setWorkoutDuration.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setWorkoutDuration.ts
   registerStandardProprietarySetConfig(
     "setWorkoutDuration",
     3 /* PM_SET_WORKOUTDURATION */,
@@ -2522,7 +2522,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setWorkoutIntervalCount.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setWorkoutIntervalCount.ts
   registerStandardProprietarySetConfig(
     "setWorkoutIntervalCount",
     24 /* PM_SET_WORKOUTINTERVALCOUNT */,
@@ -2531,7 +2531,7 @@
     }
   );
 
-  // api/typescript/ergometer/csafe/commands/workout/setWorkoutType.ts
+  // ../../api/typescript/ergometer/csafe/commands/workout/setWorkoutType.ts
   registerStandardProprietarySetConfig(
     "setWorkoutType",
     1 /* PM_SET_WORKOUTTYPE */,
@@ -2540,7 +2540,7 @@
     }
   );
 
-  // api/typescript/ergometer/performancemonitorBase.ts
+  // ../../api/typescript/ergometer/performancemonitorBase.ts
   var _WaitResponseBuffer = class _WaitResponseBuffer {
     constructor(monitor, resolve, reject, commands, timeOut) {
       //variables for parsing the csafe buffer
@@ -3058,7 +3058,7 @@
   __name(_PerformanceMonitorBase, "PerformanceMonitorBase");
   var PerformanceMonitorBase = _PerformanceMonitorBase;
 
-  // api/typescript/ergometer/usb/index.ts
+  // ../../api/typescript/ergometer/usb/index.ts
   var usb_exports = {};
   __export(usb_exports, {
     CONCEPT2_VENDOR_ID: () => CONCEPT2_VENDOR_ID,
@@ -3073,13 +3073,13 @@
     WRITE_BUF_SIZE: () => WRITE_BUF_SIZE
   });
 
-  // api/typescript/ergometer/usb/CSaveHidUtils.ts
+  // ../../api/typescript/ergometer/usb/CSaveHidUtils.ts
   var USB_CSAVE_SIZE = 120;
   var WRITE_BUF_SIZE = 121;
   var REPORT_TYPE = 2;
   var CONCEPT2_VENDOR_ID = 6052;
 
-  // api/typescript/ergometer/usb/DriverNodeHid.ts
+  // ../../api/typescript/ergometer/usb/DriverNodeHid.ts
   var _DeviceNodeHid = class _DeviceNodeHid {
     constructor(deviceInfo) {
       this._deviceInfo = deviceInfo;
@@ -3173,7 +3173,7 @@
   __name(_DriverNodeHid, "DriverNodeHid");
   var DriverNodeHid = _DriverNodeHid;
 
-  // api/typescript/ergometer/usb/DriverWebHid.ts
+  // ../../api/typescript/ergometer/usb/DriverWebHid.ts
   var _DeviceWebHid = class _DeviceWebHid {
     constructor(deviceInfo) {
       this._deviceInfo = deviceInfo;
@@ -3253,7 +3253,7 @@
   __name(_DriverWebHid, "DriverWebHid");
   var DriverWebHid = _DriverWebHid;
 
-  // api/typescript/ergometer/usb/DriverCordovaHid.ts
+  // ../../api/typescript/ergometer/usb/DriverCordovaHid.ts
   var _DeviceCordovaHid = class _DeviceCordovaHid {
     constructor(device) {
       this._device = device;
@@ -3362,7 +3362,7 @@
   __name(_DriverCordovaHid, "DriverCordovaHid");
   var DriverCordovaHid = _DriverCordovaHid;
 
-  // api/typescript/ergometer/performancemonitorUsb.ts
+  // ../../api/typescript/ergometer/performancemonitorUsb.ts
   var _UsbDevice = class _UsbDevice {
   };
   __name(_UsbDevice, "UsbDevice");
@@ -3883,7 +3883,7 @@
   __name(_PerformanceMonitorUsb, "PerformanceMonitorUsb");
   var PerformanceMonitorUsb = _PerformanceMonitorUsb;
 
-  // api/typescript/ergometer/ble/index.ts
+  // ../../api/typescript/ergometer/ble/index.ts
   var ble_exports = {};
   __export(ble_exports, {
     DriverBleat: () => DriverBleat,
@@ -3894,6 +3894,7 @@
     EXTRA_STATUS1_CHARACTERISIC: () => EXTRA_STATUS1_CHARACTERISIC,
     EXTRA_STATUS2_CHARACTERISIC: () => EXTRA_STATUS2_CHARACTERISIC,
     EXTRA_STROKE_DATA_CHARACTERISIC: () => EXTRA_STROKE_DATA_CHARACTERISIC,
+    FORCE_CURVE_DATA_CHARACTERISIC: () => FORCE_CURVE_DATA_CHARACTERISIC,
     FWREVISION_CHARACTERISIC: () => FWREVISION_CHARACTERISIC,
     HEART_RATE_BELT_INFO_CHARACTERISIC: () => HEART_RATE_BELT_INFO_CHARACTERISIC,
     HEART_RATE_DEVICE_SERVICE: () => HEART_RATE_DEVICE_SERVICE,
@@ -3941,7 +3942,7 @@
     hasWebBlueTooth: () => hasWebBlueTooth
   });
 
-  // api/typescript/ergometer/ble/DriverBleat.ts
+  // ../../api/typescript/ergometer/ble/DriverBleat.ts
   var _DriverBleat = class _DriverBleat {
     //simple wrapper for bleat characteristic functions
     getCharacteristic(serviceUid, characteristicUid) {
@@ -4050,7 +4051,7 @@
   __name(_DriverBleat, "DriverBleat");
   var DriverBleat = _DriverBleat;
 
-  // api/typescript/ergometer/ble/DriverSimpleBLE.ts
+  // ../../api/typescript/ergometer/ble/DriverSimpleBLE.ts
   var _DriverSimpleBLE = class _DriverSimpleBLE {
     connect(device, disconnectFn) {
       return new Promise((resolve, reject) => {
@@ -4087,7 +4088,7 @@
   __name(_DriverSimpleBLE, "DriverSimpleBLE");
   var DriverSimpleBLE = _DriverSimpleBLE;
 
-  // api/typescript/ergometer/ble/DriverWebBlueTooth.ts
+  // ../../api/typescript/ergometer/ble/DriverWebBlueTooth.ts
   function hasWebBlueTooth() {
     return navigator && typeof navigator.bluetooth !== "undefined";
   }
@@ -4362,7 +4363,7 @@
   __name(_DriverWebBlueTooth, "DriverWebBlueTooth");
   var DriverWebBlueTooth = _DriverWebBlueTooth;
 
-  // api/typescript/ergometer/ble/RecordingDriver.ts
+  // ../../api/typescript/ergometer/ble/RecordingDriver.ts
   var RecordingEventType = /* @__PURE__ */ ((RecordingEventType2) => {
     RecordingEventType2[RecordingEventType2["startScan"] = 0] = "startScan";
     RecordingEventType2[RecordingEventType2["scanFoundFn"] = 1] = "scanFoundFn";
@@ -4530,7 +4531,7 @@
   __name(_RecordingDriver, "RecordingDriver");
   var RecordingDriver = _RecordingDriver;
 
-  // api/typescript/ergometer/ble/ReplayDriver.ts
+  // ../../api/typescript/ergometer/ble/ReplayDriver.ts
   var _ReplayDriver = class _ReplayDriver {
     constructor(performanceMonitor, realDriver) {
       this._events = [];
@@ -4745,7 +4746,7 @@
   __name(_ReplayDriver, "ReplayDriver");
   var ReplayDriver = _ReplayDriver;
 
-  // api/typescript/ergometer/ble/typedefinitions.ts
+  // ../../api/typescript/ergometer/ble/typedefinitions.ts
   var PMDEVICE = "ce060000-43e5-11e4-916c-0800200c9a66";
   var HEART_RATE_DEVICE_SERVICE = "0000180d-0000-1000-8000-00805f9b34fb";
   var HEART_RATE_MEASUREMENT = "00002a37-0000-1000-8000-00805f9b34fb";
@@ -4771,6 +4772,7 @@
   var ROWING_SUMMARY_CHARACTERISIC = "ce060039-43e5-11e4-916c-0800200c9a66";
   var EXTRA_ROWING_SUMMARY_CHARACTERISIC = "ce06003a-43e5-11e4-916c-0800200c9a66";
   var HEART_RATE_BELT_INFO_CHARACTERISIC = "ce06003b-43e5-11e4-916c-0800200c9a66";
+  var FORCE_CURVE_DATA_CHARACTERISIC = "ce06003d-43e5-11e4-916c-0800200c9a66";
   var MULTIPLEXED_INFO_CHARACTERISIC = "ce060080-43e5-11e4-916c-0800200c9a66";
   var NOTIFICATION_DESCRIPTOR = "00002902-0000-1000-8000-00805f9b34fb";
   var PACKET_SIZE = 20;
@@ -5145,16 +5147,18 @@
     return PM_Multiplexed_Info_Type_ID2;
   })(PM_Multiplexed_Info_Type_ID || {});
 
-  // api/typescript/ergometer/ble/DriverBleCentral.ts
+  // ../../api/typescript/ergometer/ble/DriverBleCentral.ts
   var DriverBleCentral_exports = {};
   __export(DriverBleCentral_exports, {
     DriverBleCentral: () => DriverBleCentral,
+    NOTIFICATION_REGISTER_TIMEOUT: () => NOTIFICATION_REGISTER_TIMEOUT,
     available: () => available
   });
   function available() {
     return typeof ble !== "undefined" && typeof ble.connectedPeripheralsWithServices == "function";
   }
   __name(available, "available");
+  var NOTIFICATION_REGISTER_TIMEOUT = 2e3;
   var _DriverBleCentral = class _DriverBleCentral {
     constructor(_scanServices) {
       this._scanServices = _scanServices;
@@ -5204,10 +5208,35 @@
       return ble.withPromises.read(this._device.id, serviceUIID, characteristicUUID);
     }
     enableNotification(serviceUIID, characteristicUUID, receive) {
+      if (ble.startNotification.length < 6) {
+        return new Promise((resolve, reject) => {
+          console.trace("enableNotification " + characteristicUUID);
+          ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
+          resolve();
+        });
+      }
       return new Promise((resolve, reject) => {
         console.trace("enableNotification " + characteristicUUID);
-        ble.startNotification(this._device.id, serviceUIID, characteristicUUID, receive, reject);
-        resolve();
+        var done = false;
+        var finish = /* @__PURE__ */ __name((error) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (typeof error !== "undefined") reject(error);
+          else resolve();
+        }, "finish");
+        var timer = setTimeout(() => finish(), NOTIFICATION_REGISTER_TIMEOUT);
+        ble.startNotification(
+          this._device.id,
+          serviceUIID,
+          characteristicUUID,
+          (data) => {
+            finish();
+            if (data !== "registered") receive(data);
+          },
+          (error) => finish(typeof error === "undefined" ? "enableNotification failed for " + characteristicUUID : error),
+          { emitOnRegistered: true }
+        );
       });
     }
     disableNotification(serviceUIID, characteristicUUID) {
@@ -5217,7 +5246,7 @@
   __name(_DriverBleCentral, "DriverBleCentral");
   var DriverBleCentral = _DriverBleCentral;
 
-  // demos/usb_cordova_debug/src/demo.ts
+  // src/demo.ts
   var _Demo = class _Demo {
     get performanceMonitor() {
       return this._performanceMonitor;
@@ -5332,7 +5361,7 @@
   __name(_Demo, "Demo");
   var Demo = _Demo;
 
-  // demos/usb_cordova_debug/src/index.ts
+  // src/index.ts
   var demoapp;
   ((demoapp2) => {
     const _DemoApp = class _DemoApp {
