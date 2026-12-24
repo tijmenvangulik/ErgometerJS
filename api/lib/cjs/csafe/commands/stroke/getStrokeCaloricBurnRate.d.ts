@@ -4,7 +4,12 @@ export interface ICommandGetStrokeCaloricBurnRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** caloric burn rate of the last stroke in calories per hour */
+        /**
+         * Caloric burn rate of the last stroke, in calories per hour.
+         *
+         * Command: CSAFE_PM_GET_STROKE_CALORICBURNRATE (0xAA), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, stroke cals/hr (most significant byte first).
+         */
         getStrokeCaloricBurnRate(params: ICommandGetStrokeCaloricBurnRate): IBuffer;
     }
 }

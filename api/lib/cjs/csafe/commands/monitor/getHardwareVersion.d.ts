@@ -4,7 +4,12 @@ export interface ICommandGetHardwareVersion extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the hardware version of the monitor as text */
+        /**
+         * The hardware version of the PM, as text.
+         *
+         * Command: CSAFE_PM_GET_HW_VERSION (0x81), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: 16 bytes hardware version, most significant byte first.
+         */
         getHardwareVersion(params: ICommandGetHardwareVersion): IBuffer;
     }
 }

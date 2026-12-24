@@ -4,7 +4,12 @@ export interface ICommandGetTotalAvgStrokeRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average stroke rate of the workout */
+        /**
+         * Average stroke rate of the workout, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_STROKERATE (0xB5), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, total average strokes/min.
+         */
         getTotalAvgStrokeRate(params: ICommandGetTotalAvgStrokeRate): IBuffer;
     }
 }

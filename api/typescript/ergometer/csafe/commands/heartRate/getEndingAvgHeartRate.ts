@@ -6,7 +6,12 @@ export interface ICommandGetEndingAvgHeartRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average heart rate of the current split/interval */
+        /**
+         * Average heart rate of the current split or interval, in beats per minute.
+         *
+         * Command: CSAFE_PM_GET_ENDING_AVG_HEARTRATE (0xB7), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, split/interval average beats/min.
+         */
         getEndingAvgHeartRate(params: ICommandGetEndingAvgHeartRate): IBuffer;
     }
 }

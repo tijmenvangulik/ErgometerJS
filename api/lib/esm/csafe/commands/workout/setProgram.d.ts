@@ -5,6 +5,16 @@ export interface ICommandProgramParams extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
+        /**
+         * Select the workout: Programmed (0) uses the goals set before with the public commands
+         * (setWork, setDistance, setPower ...), 1-5 the standard list, 6-10 the custom list,
+         * 11-15 the favorites.
+         * The PM checks the limits when setProgram is sent with Programmed (0); if a value is out of range, the whole workout is rejected (status PrevReject).
+         *
+         * Command: CSAFE_SETPROGRAM_CMD (0x24), public CSAFE long command.
+         * Sends: byte 0 workout number, byte 1 unused (0).
+         * Response: none, only the status byte of the frame.
+         */
         setProgram(params: ICommandProgramParams): IBuffer;
     }
 }

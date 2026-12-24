@@ -4,7 +4,12 @@ export interface ICommandGetStrokeRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** stroke rate in strokes per minute */
+        /**
+         * Stroke rate, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_STROKE_RATE (0xB3), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, strokes/min.
+         */
         getStrokeRate(params: ICommandGetStrokeRate): IBuffer;
     }
 }

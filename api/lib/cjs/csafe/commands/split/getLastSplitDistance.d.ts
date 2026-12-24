@@ -4,7 +4,13 @@ export interface ICommandGetLastSplitDistance extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** work distance of the last split in meters */
+        /**
+         * Work distance of the last (finished) split.
+         *
+         * Command: CSAFE_PM_GET_LAST_SPLITDISTANCE (0xBC), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, last work distance per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getLastSplitDistance(params: ICommandGetLastSplitDistance): IBuffer;
     }
 }

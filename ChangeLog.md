@@ -1,3 +1,7 @@
+- 1.8.4
+  * Fix `WorkoutDurationType.wattMin`: it is now 0xC0, the watt-minutes value of the Concept2 CSAFE spec (it was 0x60). `WorkoutDurationType.watts` (also 0xC0) is deprecated, the spec has no "watts" duration type.
+  * The getters `getHeartRate`, `getCadence`, `getPace`, `getPower`, `getCalories`, `getDistance`, `getHorizontal`, `getWork`, `getWorkoutIntervalCount`, `getWorkoutIntervalRestTime`, `getWorkoutIntervalType`, `getWorkoutState` and `getWorkoutType` are now declared with their own params interface, so the value of `onDataReceived` is typed (it was `any`) and `onDataReceived` is required.
+  * Every csafe command has documentation from the Concept2 CSAFE specification: command byte, wrapper, sent and returned bytes, values and limits.
 - 1.8.3
   * Cordova (cordova-plugin-ble-central 1.5.0 and later): enabling a notification now waits until the plugin confirms it, so a missing characteristic is reported and the force curve falls back to csafe. Without a confirmation within 2 seconds, and with older plugins, it goes on directly as before.
 - 1.8.2

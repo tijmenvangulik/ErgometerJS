@@ -138,11 +138,17 @@ declare namespace ergometer {
         dwellingAfterDriveState = 3,
         recoveryState = 4
     }
+    /**
+     * Workout Duration Type, the type byte of setWorkoutDuration, setSplitDuration and getWorkoutDuration.
+     * The values are those of the DurationTypes enum in appendix A of the Concept2 CSAFE spec.
+     */
     const enum WorkoutDurationType {
         time = 0,
         calories = 64,
-        wattMin = 96,
+        /** watt-minutes (older versions of this library used 0x60, which only the setWorkoutDuration table of the spec lists) */
+        wattMin = 192,
         distance = 128,
+        /** @deprecated use wattMin, the spec has no "watts" duration type; 0xC0 is watt-minutes */
         watts = 192
     }
     const enum SampleRate {
@@ -1138,14 +1144,24 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average heart rate in beats per minute */
+        /**
+         * Average heart rate of the workout, in beats per minute.
+         *
+         * Command: CSAFE_PM_GET_AVG_HEART_RATE (0xB6), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, average beats/min.
+         */
         getAvgHeartRate(params: ICommandGetAvgHeartRate): IBuffer;
     }
     interface ICommandGetEndingAvgHeartRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average heart rate of the current split/interval */
+        /**
+         * Average heart rate of the current split or interval, in beats per minute.
+         *
+         * Command: CSAFE_PM_GET_ENDING_AVG_HEARTRATE (0xB7), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, split/interval average beats/min.
+         */
         getEndingAvgHeartRate(params: ICommandGetEndingAvgHeartRate): IBuffer;
     }
     interface IHeartRateMonitorInfo {
@@ -1158,27 +1174,53 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IHeartRateMonitorInfo) => void;
     }
     interface IBuffer {
-        /** the ant heart rate monitor which is paired with the monitor (2 byte device number) */
+        /**
+         * The ant heart rate monitor (belt) paired with the PM, with a 2 byte device number.
+         * See getExtendedHeartRateMonitor for the 4 byte version.
+         *
+         * Command: CSAFE_PM_GET_HRM (0x84), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 channel status (0 inactive, 1 discovery, 2 paired). When paired:
+         * byte 1 manufacturer id, byte 2 device type, bytes 3-4 device number (most significant byte first);
+         * otherwise bytes 1-4 are 0.
+         */
         getHeartRateMonitor(params: ICommandGetHeartRateMonitor): IBuffer;
     }
     interface ICommandGetExtendedHeartRateMonitor extends ICommandParamsBase {
         onDataReceived: (value: IHeartRateMonitorInfo) => void;
     }
     interface IBuffer {
-        /** the heart rate monitor which is paired with the monitor (4 byte device number, ant and bluetooth) */
+        /**
+         * The heart rate monitor (belt) paired with the PM, with a 4 byte device number (ant and bluetooth).
+         * The counterpart of setExtendedHeartRateMonitor; getHeartRateMonitor is the 2 byte version.
+         *
+         * Command: CSAFE_PM_GET_EXTENDED_HRM (0xEA), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 channel status, byte 1 manufacturer id, byte 2 device type,
+         * bytes 3-6 device number (most significant byte first).
+         */
         getExtendedHeartRateMonitor(params: ICommandGetExtendedHeartRateMonitor): IBuffer;
     }
     interface ICommandHeartRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getHeartRate(params: ICommandParamsBase): IBuffer;
+        /**
+         * Current heart rate, in beats per minute.
+         *
+         * Command: CSAFE_GETHRCUR_CMD (0xB0), public CSAFE short command.
+         * Response: byte 0, beats/min.
+         */
+        getHeartRate(params: ICommandHeartRate): IBuffer;
     }
     interface ICommandGetHeartRateState extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the heart rate state */
+        /**
+         * The heart rate state.
+         *
+         * Command: CSAFE_PM_GET_HEARTRATESTATE (0xC3), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, heart rate state. The spec does not list the values.
+         */
         getHeartRateState(params: ICommandGetHeartRateState): IBuffer;
     }
     interface ICommandGetHeartbeatData extends ICommandParamsBase {
@@ -1186,14 +1228,26 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: number[]) => void;
     }
     interface IBuffer {
-        /** the heart beat samples recorded since the last read (16 bit values) */
+        /**
+         * The heart beat samples recorded since the last read, as 16 bit values.
+         *
+         * Command: CSAFE_PM_GET_HEARTBEATDATA (0x6C), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Sends: byte 0, block length in bytes (max 32, so 16 samples; default 32).
+         * Response: always 33 bytes. Byte 0 is the number of valid data bytes, followed by
+         * the samples, least significant byte first. The spec gives no unit for the samples.
+         */
         getHeartbeatData(params: ICommandGetHeartbeatData): IBuffer;
     }
     interface ICommandGetRestAvgHeartRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average heart rate of the rest interval */
+        /**
+         * Average heart rate of the rest interval, in beats per minute.
+         *
+         * Command: CSAFE_PM_GET_REST_AVG_HEARTRATE (0xB8), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, rest interval average beats/min.
+         */
         getRestAvgHeartRate(params: ICommandGetRestAvgHeartRate): IBuffer;
     }
     interface ICommandSetExtendedHeartRateMonitorParams extends ICommandParamsBase {
@@ -1202,49 +1256,88 @@ declare namespace ergometer.csafe {
         deviceNumber: number;
     }
     interface IBuffer {
-        /** pair a heart rate belt with the monitor */
+        /**
+         * Pair a known heart rate belt with the PM, so the user does not have to pair it in the menus.
+         * Use the values of getExtendedHeartRateMonitor that the app saved earlier.
+         *
+         * Command: CSAFE_PM_SET_EXTENDED_HRM (0x3A), C2 proprietary, sent in the CSAFE_SETPMDATA_CMD (0x77) wrapper.
+         * Sends: byte 0 manufacturer id, byte 1 device type, bytes 2-5 belt id (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setExtendedHeartRateMonitor(params: ICommandSetExtendedHeartRateMonitorParams): IBuffer;
     }
     interface ICommandGetBatteryLevelPercent extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the battery level in percent */
+        /**
+         * The battery level, in percent.
+         *
+         * Command: CSAFE_PM_GET_BATTERYLEVELPERCENT (0x97), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0, battery level percent.
+         */
         getBatteryLevelPercent(params: ICommandGetBatteryLevelPercent): IBuffer;
     }
     interface ICommandGetDateTime extends ICommandParamsBase {
         onDataReceived: (value: Date) => void;
     }
     interface IBuffer {
-        /** the date and time of the clock of the monitor (local time) */
+        /**
+         * The date and time of the clock of the PM, returned as a local time Date.
+         *
+         * Command: CSAFE_PM_GET_DATETIME (0x85), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 hours (1-12), byte 1 minutes (0-59), byte 2 meridiem (0 AM, 1 PM),
+         * byte 3 month (1-12), byte 4 day (1-31), bytes 5-6 year (most significant byte first).
+         */
         getDateTime(params: ICommandGetDateTime): IBuffer;
     }
     interface ICommandGetDisplayType extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the display type (standard, force velocity, pace boat, per stroke, simple, target) */
+        /**
+         * The display type of the workout screen.
+         *
+         * Command: CSAFE_PM_GET_DISPLAYTYPE (0x8A), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0: 0 standard, 1 force/velocity curve, 2 pace boat, 3 per stroke,
+         * 4 simple (large format), 5 target.
+         */
         getDisplayType(params: ICommandGetDisplayType): IBuffer;
     }
     interface ICommandGetDisplayUnits extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the display units (time/meters, pace, watts, caloric burn rate, calories) */
+        /**
+         * The display units of the PM.
+         *
+         * Command: CSAFE_PM_GET_DISPLAYUNITS (0x8B), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0: 0 time/meters, 1 pace, 2 watts, 3 caloric burn rate, 4 calories.
+         */
         getDisplayUnits(params: ICommandGetDisplayUnits): IBuffer;
     }
     interface ICommandGetErgMachineType extends ICommandParamsBase {
         onDataReceived: (value: ErgmachineType) => void;
     }
     interface IBuffer {
-        /** the type of the machine (rower model, ski erg, bike erg ...) */
+        /**
+         * The type of the machine (rower model, slides, dynamic, ski erg, bike erg ...).
+         *
+         * Command: CSAFE_PM_GET_ERGMACHINETYPE (0xED), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0, erg machine type (see ErgmachineType).
+         */
         getErgMachineType(params: ICommandGetErgMachineType): IBuffer;
     }
     interface ICommandGetFirmwareVersion extends ICommandParamsBase {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the firmware version of the monitor as text */
+        /**
+         * The firmware version of the PM, as text.
+         *
+         * Command: CSAFE_PM_GET_FW_VERSION (0x80), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: 16 bytes firmware exe version, most significant byte first.
+         */
         getFirmwareVersion(params: ICommandGetFirmwareVersion): IBuffer;
     }
     interface IGameScore {
@@ -1255,26 +1348,53 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IGameScore) => void;
     }
     interface IBuffer {
+        /**
+         * The score of the game played on the PM.
+         *
+         * Command: CSAFE_PM_GET_GAME_SCORE (0x78), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Sends: byte 0, 0 (unused).
+         * Response: byte 0 game id (0 none, 1 fish, 2 darts, 3 target basic, 4 target advanced,
+         * 5 cross training), bytes 1-2 score (most significant byte first): 1 point per unit
+         * for fish and darts, 0.1% per unit for target.
+         */
         getGameScore(params: ICommandGetGameScore): IBuffer;
     }
     interface ICommandGetHardwareAddressParams extends ICommandParamsBase {
         onDataReceived: (hwAddress: number[]) => void;
     }
     interface IBuffer {
+        /**
+         * The 4 byte hardware address of the PM, most significant byte first.
+         * It is the unit serial number as stored in the manufacturing EEPROM.
+         * It is needed as input for the usb authentication (setAuthenticationPassword).
+         *
+         * Command: CSAFE_PM_GET_HW_ADDRESS (0x82), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: bytes 0-3, hardware address (most significant byte first).
+         */
         getHardwareAddress(params: ICommandGetHardwareAddressParams): IBuffer;
     }
     interface ICommandGetHardwareVersion extends ICommandParamsBase {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the hardware version of the monitor as text */
+        /**
+         * The hardware version of the PM, as text.
+         *
+         * Command: CSAFE_PM_GET_HW_VERSION (0x81), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: 16 bytes hardware version, most significant byte first.
+         */
         getHardwareVersion(params: ICommandGetHardwareVersion): IBuffer;
     }
     interface ICommandGetLanguageType extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the language of the monitor */
+        /**
+         * The language of the PM, the counterpart of setLanguageType.
+         *
+         * Command: CSAFE_PM_GET_LANGUAGETYPE (0x8C), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0, language type. The spec does not list the values.
+         */
         getLanguageType(params: ICommandGetLanguageType): IBuffer;
     }
     interface IDistance {
@@ -1285,33 +1405,62 @@ declare namespace ergometer.csafe {
         onDataReceived: (version: IDistance) => void;
     }
     interface IBuffer {
-        getDistance(params: ICommandParamsBase): IBuffer;
+        /**
+         * The horizontal distance of the workout, with its unit.
+         *
+         * Command: CSAFE_GETHORIZONTAL_CMD (0xA1), public CSAFE short command.
+         * Response: bytes 0-1 horizontal distance (least significant byte first), byte 2 units specifier.
+         */
+        getDistance(params: ICommandGetDistance): IBuffer;
     }
     interface ICommandGetOdometer extends ICommandParamsBase {
         onDataReceived: (value: IDistance) => void;
     }
     interface IBuffer {
-        /** the total distance the machine has done during its life time */
+        /**
+         * The total distance the machine has done during its life time.
+         *
+         * Command: CSAFE_GETODOMETER_CMD (0x9B), public CSAFE short command.
+         * Response: bytes 0-3 distance (least significant byte first), byte 4 units specifier.
+         */
         getOdometer(params: ICommandGetOdometer): IBuffer;
     }
     interface ICommandGetSerialNumber extends ICommandParamsBase {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the 9 digit serial number of the monitor */
+        /**
+         * The 9 digit serial number of the PM.
+         *
+         * Command: CSAFE_GETSERIAL_CMD (0x94), public CSAFE short command.
+         * Response: 9 ascii digits, most significant digit first.
+         */
         getSerialNumber(params: ICommandGetSerialNumber): IBuffer;
     }
     interface ICommandGetUIEvents extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the user interface events (button presses) of the monitor as a 16 bit value */
+        /**
+         * The user interface events (button presses) of the PM, as a 16 bit value.
+         *
+         * Command: CSAFE_PM_GET_UI_EVENTS (0x6D), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Sends: byte 0, 0 (unused).
+         * Response: bytes 0-1 user interface events (most significant byte first).
+         * The spec does not define the bits.
+         */
         getUIEvents(params: ICommandGetUIEvents): IBuffer;
     }
     interface ICommandGetUnits extends ICommandParamsBase {
         onDataReceived: (value: Unit) => void;
     }
     interface IBuffer {
+        /**
+         * The units type of the PM. The PM only supports metric units.
+         *
+         * Command: CSAFE_GETUNITS_CMD (0x93), public CSAFE short command.
+         * Response: byte 0, units type.
+         */
         getUnits(params: ICommandGetUnits): IBuffer;
     }
     interface IVersion {
@@ -1325,6 +1474,14 @@ declare namespace ergometer.csafe {
         onDataReceived: (version: IVersion) => void;
     }
     interface IBuffer {
+        /**
+         * The CSAFE version information of the PM.
+         *
+         * Command: CSAFE_GETVERSION_CMD (0x91), public CSAFE short command.
+         * Response: byte 0 manufacturer id (22 for Concept2), byte 1 class id (2), byte 2 model
+         * (3 PM3, 4 PM4, 5 PM5), bytes 3-4 hardware version, bytes 5-6 software (firmware) version,
+         * both least significant byte first.
+         */
         getVersion(params: ICommandGetVersion): IBuffer;
     }
     interface ICommandSetAuthenticationPasswordParams extends ICommandParamsBase {
@@ -1333,6 +1490,16 @@ declare namespace ergometer.csafe {
         onDataReceived?: (result: number) => void;
     }
     interface IBuffer {
+        /**
+         * Authenticate the host to the PM, so the full proprietary CSAFE command set becomes
+         * available over usb (and rs485). Bluetooth does not require this.
+         * The 8 byte password is the authenticating information that must be obtained from Concept2.
+         *
+         * Command: CSAFE_PM_SET_AUTHENPASSWORD (0x1A), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: bytes 0-3 hardware address (see getHardwareAddress), bytes 4-11 password,
+         * both most significant byte first.
+         * Response: byte 0, result. The spec does not list the result values.
+         */
         setAuthenticationPassword(params: ICommandSetAuthenticationPasswordParams): IBuffer;
     }
     interface ICommandDateParams extends ICommandParamsBase {
@@ -1341,22 +1508,43 @@ declare namespace ergometer.csafe {
         day: number;
     }
     interface IBuffer {
+        /**
+         * Set the date of the PM.
+         *
+         * Command: CSAFE_SETDATE_CMD (0x12), public CSAFE long command.
+         * Sends: byte 0 year, byte 1 month, byte 2 day. The spec does not say how the year is coded
+         * in one byte; this command sends the lowest byte of year.
+         * Response: none, only the status byte of the frame.
+         */
         setDate(params: ICommandDateParams): IBuffer;
     }
     interface ICommandSetDateTimeParams extends ICommandParamsBase {
         value: Date;
     }
     interface IBuffer {
-        /** set the clock of the monitor */
+        /**
+         * Set the clock of the PM to a local time Date.
+         *
+         * Command: CSAFE_PM_SET_DATETIME (0x22), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 hours (1-12), byte 1 minutes (0-59), byte 2 meridiem (0 AM, 1 PM),
+         * byte 3 month (1-12), byte 4 day (1-31), bytes 5-6 year (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setDateTime(params: ICommandSetDateTimeParams): IBuffer;
     }
     interface ICommandSetDisplayStringParams extends ICommandParamsBase {
         value: string;
     }
     interface IBuffer {
-        /** show a text on the display of the monitor (max 32 characters, bluetooth max 13)
-         * experimental: the PM5 accepts the command but does not show the text yet, also not after
-         * setScreenState({screenType:ScreenType.Csave, value:ScreenValueCsafe.Custom}) */
+        /**
+         * Show a text on the display of the PM (max 32 characters, bluetooth max 13).
+         * Experimental: the PM5 accepts the command but does not show the text yet, also not after
+         * setScreenState({screenType:ScreenType.Csave, value:ScreenValueCsafe.Custom}).
+         *
+         * Command: CSAFE_PM_SET_DISPLAYSTRING (0x35), C2 proprietary, sent in the CSAFE_SETPMDATA_CMD (0x77) wrapper.
+         * Sends: one byte per character, up to 32 characters.
+         * Response: none, only the status byte of the frame.
+         */
         setDisplayString(params: ICommandSetDisplayStringParams): IBuffer;
     }
     interface ICommandSetGameParams extends ICommandParamsBase {
@@ -1369,10 +1557,26 @@ declare namespace ergometer.csafe {
         targetStrokeRate: number;
     }
     interface IBuffer {
-        /** usb only: the request is 29 bytes, too big for one 20 byte bluetooth packet */
+        /**
+         * Set the parameters of a game.
+         * Usb only: the request is 29 bytes, too big for one 20 byte bluetooth packet.
+         *
+         * Command: CSAFE_PM_SET_GAMEPARAMS (0x38), C2 proprietary, sent in the CSAFE_SETPMDATA_CMD (0x77) wrapper.
+         * Sends: byte 0 game type id, then 4 bytes each, most significant byte first: workout duration
+         * time, split duration time, target pace time, target average watts, target calories per hour;
+         * byte 21 target stroke rate. The spec gives no units.
+         * Response: none, only the status byte of the frame.
+         */
         setGameParams(params: ICommandSetGameParams): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Set the language of the PM.
+         *
+         * Command: CSAFE_PM_SET_LANGUAGETYPE (0x23), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0, language type. The spec does not list the values.
+         * Response: none, only the status byte of the frame.
+         */
         setLanguageType(params: ICommandSetStandardValue): IBuffer;
     }
     interface ICommandSetLedBacklightParams extends ICommandParamsBase {
@@ -1380,13 +1584,26 @@ declare namespace ergometer.csafe {
         intensity?: number;
     }
     interface IBuffer {
+        /**
+         * Switch the led backlight of the PM on or off and set its intensity.
+         *
+         * Command: CSAFE_PM_SET_LEDBACKLIGHT (0x3B), C2 proprietary, sent in the CSAFE_SETPMDATA_CMD (0x77) wrapper.
+         * Sends: byte 0 state (1 enabled, 0 disabled), byte 1 intensity (0 - 100%).
+         * Response: none, only the status byte of the frame.
+         */
         setLedBacklight(params: ICommandSetLedBacklightParams): IBuffer;
     }
     interface ICommandSetScreenErrorModeParams extends ICommandParamsBase {
         enabled: boolean;
     }
     interface IBuffer {
-        /** enable or disable the display of error screens on the monitor */
+        /**
+         * Enable or disable the display of error screens on the PM.
+         *
+         * Command: CSAFE_PM_SET_SCREENERRORMODE (0x27), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 mode (0 disable, 1 enable).
+         * Response: none, only the status byte of the frame.
+         */
         setScreenErrorMode(params: ICommandSetScreenErrorModeParams): IBuffer;
     }
     interface ICommandTimeParams extends ICommandParamsBase {
@@ -1395,92 +1612,173 @@ declare namespace ergometer.csafe {
         second: number;
     }
     interface IBuffer {
+        /**
+         * Set the time of the PM.
+         *
+         * Command: CSAFE_SETTIME_CMD (0x11), public CSAFE long command.
+         * Sends: byte 0 hour, byte 1 minute, byte 2 second.
+         * Response: none, only the status byte of the frame.
+         */
         setTime(params: ICommandTimeParams): IBuffer;
     }
     interface ICommandGetLastSplitDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** work distance of the last split in meters */
+        /**
+         * Work distance of the last (finished) split.
+         *
+         * Command: CSAFE_PM_GET_LAST_SPLITDISTANCE (0xBC), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, last work distance per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getLastSplitDistance(params: ICommandGetLastSplitDistance): IBuffer;
     }
     interface ICommandGetLastSplitTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** elapsed time of the last split in 0.01 seconds */
+        /**
+         * Elapsed time of the last (finished) split.
+         *
+         * Command: CSAFE_PM_GET_LAST_SPLITTIME (0xBA), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, last elapsed time per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getLastSplitTime(params: ICommandGetLastSplitTime): IBuffer;
     }
     interface ICommandGetSplitAvg500mPace extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average pace per 500m of the current split in 0.01 seconds */
+        /**
+         * Average pace per 500m of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_500M_PACE (0xAB), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average pace per 500m (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getSplitAvg500mPace(params: ICommandGetSplitAvg500mPace): IBuffer;
     }
     interface ICommandGetSplitAvgCaloricBurnRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average caloric burn rate of the current split in calories per hour */
+        /**
+         * Average caloric burn rate of the current split, in calories per hour.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_CALORICBURNRATE (0xAD), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average cals/hr (most significant byte first).
+         */
         getSplitAvgCaloricBurnRate(params: ICommandGetSplitAvgCaloricBurnRate): IBuffer;
     }
     interface ICommandGetSplitAvgCalories extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average calories of the current split */
+        /**
+         * Average calories of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_CALORIES (0xAE), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average calories (most significant byte first).
+         */
         getSplitAvgCalories(params: ICommandGetSplitAvgCalories): IBuffer;
     }
     interface ICommandGetSplitAvgPower extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average power of the current split in watts */
+        /**
+         * Average power of the current split, in watts.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_POWER (0xAC), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average watts (most significant byte first).
+         */
         getSplitAvgPower(params: ICommandGetSplitAvgPower): IBuffer;
     }
     interface ICommandGetSplitAvgStrokeRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average stroke rate of the current split/interval */
+        /**
+         * Average stroke rate of the current split or interval, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_STROKERATE (0xB4), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, split/interval average strokes/min.
+         */
         getSplitAvgStrokeRate(params: ICommandGetSplitAvgStrokeRate): IBuffer;
     }
     interface ICommandGetSplitDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** work distance of the current split in meters */
+        /**
+         * Work distance of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLITDISTANCE (0xBB), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, work distance per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getSplitDistance(params: ICommandGetSplitDistance): IBuffer;
     }
     interface ICommandGetSplitTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** elapsed time of the current split in 0.01 seconds */
+        /**
+         * Elapsed time of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLITTIME (0xB9), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, elapsed time per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getSplitTime(params: ICommandGetSplitTime): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Public CSAFE state machine command BADID.
+         *
+         * Command: CSAFE_BADID_CMD (0x88), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         badId(params?: ICommandParamsBase): IBuffer;
     }
     interface ICommandGetErrorCode extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
+        /**
+         * The error code of the PM (the error codes are listed in appendix D of the spec).
+         *
+         * Command: CSAFE_GETERRORCODE_CMD (0x9C), public CSAFE short command.
+         * Response: bytes 0-2, error code (least significant byte first).
+         */
         getErrorCode(params: ICommandGetErrorCode): IBuffer;
     }
     interface ICommandGetOperationalState extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the operational state of the monitor (reset, ready, workout, warmup, race, power off ...) */
+        /**
+         * The operational state of the PM.
+         *
+         * Command: CSAFE_PM_GET_OPERATIONALSTATE (0x8F), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0: 0 reset, 1 ready, 2 workout, 3 warm-up, 4 race, 5 power off, 6 pause,
+         * 7 invoke boot loader, 8 power off ship, 9 idle charge, 10 idle, 11 manufacturing test,
+         * 12 firmware update, 13 drag factor, 100 drag factor calibration.
+         */
         getOperationalState(params: ICommandGetOperationalState): IBuffer;
     }
     interface ICommandGetRowingState extends ICommandParamsBase {
         onDataReceived: (value: RowingState) => void;
     }
     interface IBuffer {
-        /** is the user rowing (active) or not (inactive) */
+        /**
+         * Is the user rowing (active) or not (inactive).
+         *
+         * Command: CSAFE_PM_GET_ROWINGSTATE (0x93), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0: 0 inactive, 1 active.
+         */
         getRowingState(params: ICommandGetRowingState): IBuffer;
     }
     interface IScreenStateStatus {
@@ -1492,33 +1790,83 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IScreenStateStatus) => void;
     }
     interface IBuffer {
-        /** the state of the last screen state command (setScreenState) */
+        /**
+         * The status of the last screen state command (setScreenState). Poll it to know when
+         * the PM has finished the command.
+         *
+         * Command: CSAFE_PM_GET_SCREENSTATESTATUS (0x86), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 screen type, byte 1 screen value, byte 2 status
+         * (0 inactive or done, 1 pending, 2 in progress).
+         */
         getScreenStateStatus(params: ICommandGetScreenStateStatus): IBuffer;
     }
     interface ICommandGetStatus extends ICommandParamsBase {
         onDataReceived: (state: SlaveState) => void;
     }
     interface IBuffer {
-        /** the public csafe state of the monitor (ready, idle, in use, finished ...) */
+        /**
+         * The public CSAFE state of the PM (ready, idle, in use, finished ...).
+         *
+         * Command: CSAFE_GETSTATUS_CMD (0x80), public CSAFE short command.
+         * Response: the status byte; the state is in the lowest 4 bits (mask 0x0F): 0 error, 1 ready,
+         * 2 idle, 3 have id, 5 in use, 6 pause, 7 finished, 8 manual, 9 offline.
+         */
         getStatus(params: ICommandGetStatus): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Move the public CSAFE state machine to the finished state.
+         *
+         * Command: CSAFE_GOFINISHED_CMD (0x86), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         goFinished(params?: ICommandParamsBase): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Move the public CSAFE state machine to the have id state. The PM returns to the idle
+         * state after the have id timeout (see setTimeout, default 10 seconds).
+         *
+         * Command: CSAFE_GOHAVEID_CMD (0x83), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         goHaveId(params?: ICommandParamsBase): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Move the public CSAFE state machine to the idle state.
+         *
+         * Command: CSAFE_GOIDLE_CMD (0x82), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         goIdle(params?: ICommandParamsBase): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Move the public CSAFE state machine to the in use state. On the PM this is also allowed
+         * from the ready state (besides idle and have id).
+         *
+         * Command: CSAFE_GOINUSE_CMD (0x85), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         goInUse(params?: ICommandParamsBase): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Move the public CSAFE state machine to the ready state.
+         *
+         * Command: CSAFE_GOREADY_CMD (0x87), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         goReady(params?: ICommandParamsBase): IBuffer;
     }
     interface IBuffer {
-        /** reset the public csafe state machine */
+        /**
+         * Reset the public CSAFE state machine.
+         *
+         * Command: CSAFE_RESET_CMD (0x81), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         reset(params?: ICommandParamsBase): IBuffer;
     }
     interface ICommandSetScreenStateParams extends ICommandParamsBase {
@@ -1527,88 +1875,183 @@ declare namespace ergometer.csafe {
         value: ScreenValue | ScreenValueCsafe;
     }
     interface IBuffer {
+        /**
+         * Change the screen of the PM, for example to start a programmed workout
+         * (Workout, PrepareToRowWorkout) or to end the current one (Workout, TerminateWorkout).
+         * Works on usb and bluetooth.
+         * The PM answers at once, but handles the command later (its user interface runs at 2-5 Hz):
+         * wait about a second, or poll getScreenStateStatus.
+         *
+         * Command: CSAFE_PM_SET_SCREENSTATE (0x13), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 screen type (0 none, 1 workout, 2 race, 3 csafe, 4 diagnostic, 5 manufacturing),
+         * byte 1 screen value (ScreenValue for workout, ScreenValueCsafe for csafe).
+         * Response: none, only the status byte of the frame.
+         */
         setScreenState(params: ICommandSetScreenStateParams): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Set the state timeout: the delay between entering the have id state and going back
+         * to the idle state (default 10 seconds).
+         *
+         * Command: CSAFE_SETTIMEOUT_CMD (0x13), public CSAFE long command.
+         * Sends: byte 0, state timeout.
+         * Response: none, only the status byte of the frame.
+         */
         setTimeout(params: ICommandSetStandardValue): IBuffer;
     }
     interface ICommandGetCadence extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getCadence(params: ICommandParamsBase): IBuffer;
+        /**
+         * The stroke rate (cadence).
+         *
+         * Command: CSAFE_GETCADENCE_CMD (0xA7), public CSAFE short command.
+         * Response: bytes 0-1 stroke rate (least significant byte first), byte 2 units specifier
+         * (not passed on).
+         */
+        getCadence(params: ICommandGetCadence): IBuffer;
     }
     interface ICommandDragFactor extends ICommandParamsBase {
         onDataReceived: (state: number) => void;
     }
     interface IBuffer {
+        /**
+         * The drag factor.
+         *
+         * Command: CSAFE_PM_GET_DRAGFACTOR (0xC1), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0, drag factor.
+         */
         getDragFactor(params: ICommandDragFactor): IBuffer;
     }
     interface ICommandGetFlywheelSpeed extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the flywheel speed in rpm */
+        /**
+         * The flywheel speed, in rpm.
+         *
+         * Command: CSAFE_PM_GET_FLYWHEELSPEED (0xEC), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: bytes 0-1, flywheel speed in rpm (most significant byte first).
+         */
         getFlywheelSpeed(params: ICommandGetFlywheelSpeed): IBuffer;
     }
     interface ICommandGetPace extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getPace(params: ICommandParamsBase): IBuffer;
+        /**
+         * The pace of the last stroke.
+         *
+         * Command: CSAFE_GETPACE_CMD (0xA6), public CSAFE short command.
+         * Response: bytes 0-1 stroke pace (least significant byte first), byte 2 units specifier
+         * (not passed on). The spec gives no unit.
+         */
+        getPace(params: ICommandGetPace): IBuffer;
     }
     interface ICommandGetPower extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getPower(params: ICommandParamsBase): IBuffer;
+        /**
+         * The power of the last stroke, in watts.
+         *
+         * Command: CSAFE_GETPOWER_CMD (0xB4), public CSAFE short command.
+         * Response: bytes 0-1 stroke watts (least significant byte first), byte 2 units specifier
+         * (not passed on).
+         */
+        getPower(params: ICommandGetPower): IBuffer;
     }
     interface ICommandPowerCurve {
         onDataReceived: (curve: number[]) => void;
         onError?: ErrorHandler;
     }
     interface IBuffer {
+        /**
+         * The force curve of the last drive. The curve is read in blocks: this command sends itself
+         * again until the end of the curve is found, and then passes the whole curve on.
+         * The spec advises to poll getStrokeState until the recovery state, and then read the curve.
+         *
+         * Command: CSAFE_PM_GET_FORCEPLOTDATA (0x6B), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Sends: byte 0, block length in bytes (max 32, so 16 values; this command asks for 20).
+         * Response: always 33 bytes. Byte 0 is the number of valid data bytes, followed by 16 bit
+         * values, least significant byte first. The spec gives no unit.
+         */
         getPowerCurve(params: ICommandPowerCurve): IBuffer;
     }
     interface ICommandGetStroke500mPace extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** pace per 500m of the last stroke in 0.01 seconds */
+        /**
+         * Pace per 500m of the last stroke.
+         *
+         * Command: CSAFE_PM_GET_STROKE_500M_PACE (0xA8), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, pace per 500m (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getStroke500mPace(params: ICommandGetStroke500mPace): IBuffer;
     }
     interface ICommandGetStrokeCaloricBurnRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** caloric burn rate of the last stroke in calories per hour */
+        /**
+         * Caloric burn rate of the last stroke, in calories per hour.
+         *
+         * Command: CSAFE_PM_GET_STROKE_CALORICBURNRATE (0xAA), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, stroke cals/hr (most significant byte first).
+         */
         getStrokeCaloricBurnRate(params: ICommandGetStrokeCaloricBurnRate): IBuffer;
     }
     interface ICommandGetStrokePower extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** power of the last stroke in watts */
+        /**
+         * Power of the last stroke, in watts.
+         *
+         * Command: CSAFE_PM_GET_STROKE_POWER (0xA9), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, stroke watts (most significant byte first).
+         */
         getStrokePower(params: ICommandGetStrokePower): IBuffer;
     }
     interface ICommandGetStrokeRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** stroke rate in strokes per minute */
+        /**
+         * Stroke rate, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_STROKE_RATE (0xB3), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, strokes/min.
+         */
         getStrokeRate(params: ICommandGetStrokeRate): IBuffer;
     }
     interface ICommandGetStrokeRateState extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the stroke rate state */
+        /**
+         * The stroke rate state.
+         *
+         * Command: CSAFE_PM_GET_STROKERATESTATE (0xC0), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0: 0 idle, 1 steady, 2 increasing, 3 decreasing.
+         */
         getStrokeRateState(params: ICommandGetStrokeRateState): IBuffer;
     }
     interface ICommandStrokeState extends ICommandParamsBase {
         onDataReceived: (state: StrokeState) => void;
     }
     interface IBuffer {
+        /**
+         * The state of the current stroke.
+         *
+         * Command: CSAFE_PM_GET_STROKESTATE (0xBF), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0: 0 waiting for the flywheel to reach its minimum speed, 1 waiting for
+         * the flywheel to accelerate, 2 driving, 3 dwelling after the drive, 4 recovery.
+         */
         getStrokeState(params: ICommandStrokeState): IBuffer;
     }
     interface ICommandStrokeStats {
@@ -1616,13 +2059,31 @@ declare namespace ergometer.csafe {
         onError?: ErrorHandler;
     }
     interface IBuffer {
+        /**
+         * Statistics of the last stroke. Passes on the stroke distance (divided by 100), the drive time,
+         * the recovery time and the stroke count (drive counter).
+         *
+         * Command: CSAFE_PM_GET_STROKESTATS (0x6E), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Sends: byte 0, 0 (unused).
+         * Response: bytes 0-1 stroke distance, byte 2 drive time, bytes 3-4 recovery time,
+         * byte 5 stroke length, bytes 6-7 drive counter, bytes 8-9 peak drive force,
+         * bytes 10-11 impulse drive force, bytes 12-13 average drive force, bytes 14-15 work per stroke.
+         * The spec gives the 2 byte values most significant byte first; this command reads them
+         * least significant byte first. The spec gives no units.
+         */
         getStrokeStats(params: ICommandStrokeStats): IBuffer;
     }
     interface ICommandGetUserId extends ICommandParamsBase {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the user id as ascii digits (number of digits depends on the id digits configuration) */
+        /**
+         * The user id, as ascii digits.
+         *
+         * Command: CSAFE_GETID_CMD (0x92), public CSAFE short command.
+         * Response: one ascii digit per byte, most significant first. The number of digits
+         * is the id digits setting (2-5, default 5); the default id is 00000.
+         */
         getUserId(params: ICommandGetUserId): IBuffer;
     }
     interface IUserIdNumber {
@@ -1634,7 +2095,13 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IUserIdNumber) => void;
     }
     interface IBuffer {
-        /** the numeric user id of a user, the counterpart of setUserIdNumber */
+        /**
+         * The numeric user id of a user, the counterpart of setUserIdNumber.
+         *
+         * Command: CSAFE_PM_GET_USER_ID (0x54), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Sends: byte 0, user number.
+         * Response: byte 0 user number, bytes 1-4 user id (most significant byte first).
+         */
         getUserIdNumber(params: ICommandGetUserIdNumber): IBuffer;
     }
     interface ICommandGetUserIdString extends ICommandParamsBase {
@@ -1642,7 +2109,13 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: string) => void;
     }
     interface IBuffer {
-        /** the user id string of a log card / internal user */
+        /**
+         * The user id string of a user (log card or internal user), as text.
+         *
+         * Command: CSAFE_PM_GET_USERIDSTRING (0x52), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Sends: byte 0, user number.
+         * Response: bytes 0-9, user id (most significant byte first).
+         */
         getUserIdString(params: ICommandGetUserIdString): IBuffer;
     }
     interface IUserInfo {
@@ -1655,6 +2128,14 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IUserInfo) => void;
     }
     interface IBuffer {
+        /**
+         * The user information (weight, age, gender). On the PM the weight is fixed at 175 lbs;
+         * age and gender are not supported.
+         *
+         * Command: CSAFE_GETUSERINFO_CMD (0xAB), public CSAFE short command.
+         * Response: bytes 0-1 weight (least significant byte first), byte 2 units specifier,
+         * byte 3 age, byte 4 gender.
+         */
         getUserInfo(params: ICommandGetUserInfo): IBuffer;
     }
     interface IUserProfile {
@@ -1670,7 +2151,15 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IUserProfile) => void;
     }
     interface IBuffer {
-        /** the profile (weight, date of birth, gender) of a user */
+        /**
+         * The profile (weight, date of birth, gender) of a user, the counterpart of setUserProfile.
+         *
+         * Command: CSAFE_PM_GET_USER_PROFILE (0x55), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Sends: byte 0, user number.
+         * Response: byte 0 user number, bytes 1-2 weight, byte 3 birth day, byte 4 birth month,
+         * bytes 5-6 birth year, byte 7 gender (2 byte values most significant byte first).
+         * The spec gives no unit for the weight and no values for the gender.
+         */
         getUserProfile(params: ICommandGetUserProfile): IBuffer;
     }
     interface ICommandSetUserIdNumberParams extends ICommandParamsBase {
@@ -1678,6 +2167,13 @@ declare namespace ergometer.csafe {
         userId: number;
     }
     interface IBuffer {
+        /**
+         * Set the numeric user id of a user.
+         *
+         * Command: CSAFE_PM_SET_USER_ID (0x29), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 user number, bytes 1-4 user id (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setUserIdNumber(params: ICommandSetUserIdNumberParams): IBuffer;
     }
     interface ICommandSetUserProfileParams extends ICommandParamsBase {
@@ -1689,141 +2185,267 @@ declare namespace ergometer.csafe {
         gender: number;
     }
     interface IBuffer {
+        /**
+         * Set the profile (weight, date of birth, gender) of a user.
+         *
+         * Command: CSAFE_PM_SET_USER_PROFILE (0x2A), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 user number, bytes 1-2 weight, byte 3 birth day, byte 4 birth month,
+         * bytes 5-6 birth year, byte 7 gender (2 byte values most significant byte first).
+         * The spec gives no unit for the weight and no values for the gender.
+         * Response: none, only the status byte of the frame.
+         */
         setUserProfile(params: ICommandSetUserProfileParams): IBuffer;
     }
     interface ICommandGetCalories extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getCalories(params: ICommandParamsBase): IBuffer;
+        /**
+         * Total calories of the workout.
+         *
+         * Command: CSAFE_GETCALORIES_CMD (0xA3), public CSAFE short command.
+         * Response: bytes 0-1, total calories (least significant byte first).
+         */
+        getCalories(params: ICommandGetCalories): IBuffer;
     }
     interface ICommandGetHorizontal extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getHorizontal(params: ICommandParamsBase): IBuffer;
+        /**
+         * The horizontal distance of the workout, without its unit (see getDistance).
+         *
+         * Command: CSAFE_GETHORIZONTAL_CMD (0xA1), public CSAFE short command.
+         * Response: bytes 0-1 horizontal distance (least significant byte first), byte 2 units specifier
+         * (not passed on).
+         */
+        getHorizontal(params: ICommandGetHorizontal): IBuffer;
     }
     interface ICommandGetLastRestDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** distance of the last rest interval in meters */
+        /**
+         * Distance of the last rest interval.
+         *
+         * Command: CSAFE_PM_GET_LAST_RESTDISTANCE (0xBD), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, last rest interval distance (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getLastRestDistance(params: ICommandGetLastRestDistance): IBuffer;
     }
     interface ICommandGetProgram extends ICommandParamsBase {
         onDataReceived: (value: Program) => void;
     }
     interface IBuffer {
-        /** the programmed or pre-stored workout number */
+        /**
+         * The programmed or pre-stored workout number, the counterpart of setProgram.
+         *
+         * Command: CSAFE_GETPROGRAM_CMD (0xA4), public CSAFE short command.
+         * Response: byte 0: 0 programmed, 1-5 standard list, 6-10 custom list, 11-15 favorites.
+         */
         getProgram(params: ICommandGetProgram): IBuffer;
     }
     interface ICommandGetProjectedWorkDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** projected work distance in meters */
+        /**
+         * Projected work distance.
+         *
+         * Command: CSAFE_PM_GET_PROJECTED_WORKDISTANCE (0xA5), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, projected work distance (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getProjectedWorkDistance(params: ICommandGetProjectedWorkDistance): IBuffer;
     }
     interface ICommandGetProjectedWorkTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** projected work time in 0.01 seconds */
+        /**
+         * Projected work time.
+         *
+         * Command: CSAFE_PM_GET_PROJECTED_WORKTIME (0xA1), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, projected work time (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getProjectedWorkTime(params: ICommandGetProjectedWorkTime): IBuffer;
     }
     interface ICommandGetRestDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** rest distance in meters */
+        /**
+         * Rest distance.
+         *
+         * Command: CSAFE_PM_GET_RESTDISTANCE (0xA6), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-1, rest distance (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getRestDistance(params: ICommandGetRestDistance): IBuffer;
     }
     interface ICommandGetTargetPaceTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** target pace time in 0.01 seconds, the counterpart of setTargetPaceTime */
+        /**
+         * Target pace time, the counterpart of setTargetPaceTime.
+         *
+         * Command: CSAFE_PM_GET_TARGETPACETIME (0xBE), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, target pace time (most significant byte first), in 0.01 seconds
+         * (the unit of setTargetPaceTime).
+         */
         getTargetPaceTime(params: ICommandGetTargetPaceTime): IBuffer;
     }
     interface ICommandGetTotalAvg500mPace extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average pace per 500m of the workout in 0.01 seconds */
+        /**
+         * Average pace per 500m of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_500MPACE (0xAF), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total average pace per 500m (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getTotalAvg500mPace(params: ICommandGetTotalAvg500mPace): IBuffer;
     }
     interface ICommandGetTotalAvgCaloricBurnRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average caloric burn rate of the workout in calories per hour */
+        /**
+         * Average caloric burn rate of the workout, in calories per hour.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_CALORICBURNRATE (0xB1), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total average cals/hr (most significant byte first).
+         */
         getTotalAvgCaloricBurnRate(params: ICommandGetTotalAvgCaloricBurnRate): IBuffer;
     }
     interface ICommandGetTotalAvgCalories extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average calories of the workout */
+        /**
+         * Average calories of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_CALORIES (0xB2), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total average calories (most significant byte first).
+         */
         getTotalAvgCalories(params: ICommandGetTotalAvgCalories): IBuffer;
     }
     interface ICommandGetTotalAvgPower extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average power of the workout in watts */
+        /**
+         * Average power of the workout, in watts.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_POWER (0xB0), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total average watts (most significant byte first).
+         */
         getTotalAvgPower(params: ICommandGetTotalAvgPower): IBuffer;
     }
     interface ICommandGetTotalAvgStrokeRate extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** average stroke rate of the workout */
+        /**
+         * Average stroke rate of the workout, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_STROKERATE (0xB5), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, total average strokes/min.
+         */
         getTotalAvgStrokeRate(params: ICommandGetTotalAvgStrokeRate): IBuffer;
     }
     interface ICommandGetTotalRestDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** total rest distance in meters */
+        /**
+         * Total rest distance of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_RESTDISTANCE (0xA7), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total rest distance (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getTotalRestDistance(params: ICommandGetTotalRestDistance): IBuffer;
     }
     interface ICommandGetTotalRestTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** total rest time in 0.01 seconds */
+        /**
+         * Total rest time of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_RESTTIME (0xA2), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total rest time (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getTotalRestTime(params: ICommandGetTotalRestTime): IBuffer;
     }
     interface ICommandGetTotalWorkDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** total work distance in meters */
+        /**
+         * Total work distance of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_WORKDISTANCE (0xA4), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total work distance (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getTotalWorkDistance(params: ICommandGetTotalWorkDistance): IBuffer;
     }
     interface ICommandGetWork extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getWork(params: ICommandParamsBase): IBuffer;
+        /**
+         * The work time of the workout, passed on in milliseconds (whole seconds).
+         *
+         * Command: CSAFE_GETTWORK_CMD (0xA0), public CSAFE short command.
+         * Response: byte 0 hours, byte 1 minutes, byte 2 seconds.
+         */
+        getWork(params: ICommandGetWork): IBuffer;
     }
     interface ICommandWorkDistance extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
+        /**
+         * The work distance of the workout.
+         *
+         * Command: CSAFE_PM_GET_WORKDISTANCE (0xA3), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: bytes 0-3 work distance (least significant byte first), byte 4 fractional work
+         * distance. The spec gives no units; this command divides both by 10.
+         */
         getWorkDistance(params: ICommandWorkDistance): IBuffer;
     }
     interface ICommandGetWorkOther extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        /** the work other value (calories or watt minutes for those workout types) */
+        /**
+         * The work other value (calories or watt minutes for those workout types).
+         *
+         * Command: CSAFE_PM_GET_WORKOTHER (0xE9), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: bytes 0-3, work other (most significant byte first). The spec does not describe it.
+         */
         getWorkOther(params: ICommandGetWorkOther): IBuffer;
     }
     interface ICommandWorkTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
+        /**
+         * The work time of the workout, passed on in milliseconds.
+         *
+         * Command: CSAFE_PM_GET_WORKTIME (0xA0), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: bytes 0-3 work time (least significant byte first), byte 4 fractional work time.
+         * The spec gives no units; this command reads both as 0.01 seconds.
+         */
         getWorkTime(params: ICommandWorkTime): IBuffer;
     }
     interface IWorkoutDuration {
@@ -1834,73 +2456,165 @@ declare namespace ergometer.csafe {
         onDataReceived: (value: IWorkoutDuration) => void;
     }
     interface IBuffer {
-        /** the programmed workout duration, the counterpart of setWorkoutDuration */
+        /**
+         * The programmed workout duration, the counterpart of setWorkoutDuration.
+         *
+         * Command: CSAFE_PM_GET_WORKOUTDURATION (0xE8), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 duration type (0 time, 0x40 calories, 0x80 distance, 0xC0 watt-minutes),
+         * bytes 1-4 duration (most significant byte first).
+         */
         getWorkoutDuration(params: ICommandGetWorkoutDuration): IBuffer;
     }
     interface ICommandGetWorkoutIntervalCount extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getWorkoutIntervalCount(params: ICommandParamsBase): IBuffer;
+        /**
+         * The workout interval count.
+         *
+         * Command: CSAFE_PM_GET_WORKOUTINTERVALCOUNT (0x9F), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0, workout interval count.
+         */
+        getWorkoutIntervalCount(params: ICommandGetWorkoutIntervalCount): IBuffer;
     }
     interface ICommandGetWorkoutIntervalRestTime extends ICommandParamsBase {
         onDataReceived: (value: number) => void;
     }
     interface IBuffer {
-        getWorkoutIntervalRestTime(params: ICommandParamsBase): IBuffer;
+        /**
+         * The rest time of the interval.
+         *
+         * Command: CSAFE_PM_GET_RESTTIME (0xCF), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: bytes 0-1, rest time (least significant byte first). The spec gives no unit.
+         */
+        getWorkoutIntervalRestTime(params: ICommandGetWorkoutIntervalRestTime): IBuffer;
     }
     interface ICommandGetWorkoutIntervalType extends ICommandParamsBase {
         onDataReceived: (value: IntervalType) => void;
     }
     interface IBuffer {
-        getWorkoutIntervalType(params: ICommandParamsBase): IBuffer;
+        /**
+         * The type of the current interval.
+         *
+         * Command: CSAFE_PM_GET_INTERVALTYPE (0x8E), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0, interval type (see IntervalType; 255 means none).
+         */
+        getWorkoutIntervalType(params: ICommandGetWorkoutIntervalType): IBuffer;
     }
     interface ICommandGetWorkoutState extends ICommandParamsBase {
         onDataReceived: (value: WorkoutState) => void;
     }
     interface IBuffer {
-        getWorkoutState(params: ICommandParamsBase): IBuffer;
+        /**
+         * The state of the workout.
+         *
+         * Command: CSAFE_PM_GET_WORKOUTSTATE (0x8D), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0: 0 wait to begin, 1 workout row, 2 countdown pause, 3 interval rest,
+         * 4 interval work time, 5 interval work distance, 6 interval rest end to work time,
+         * 7 interval rest end to work distance, 8 interval work time to rest,
+         * 9 interval work distance to rest, 10 workout end, 11 terminate, 12 workout logged, 13 rearm.
+         */
+        getWorkoutState(params: ICommandGetWorkoutState): IBuffer;
     }
     interface ICommandGetWorkoutType extends ICommandParamsBase {
         onDataReceived: (value: WorkoutType) => void;
     }
     interface IBuffer {
-        getWorkoutType(params: ICommandParamsBase): IBuffer;
+        /**
+         * The type of the workout, the counterpart of setWorkoutType.
+         *
+         * Command: CSAFE_PM_GET_WORKOUTTYPE (0x89), C2 proprietary, sent in the CSAFE_SETUSERCFG1_CMD (0x1A) wrapper.
+         * Response: byte 0, workout type (see WorkoutType).
+         */
+        getWorkoutType(params: ICommandGetWorkoutType): IBuffer;
     }
     interface ICommandsetConfigureWorkoutParams extends ICommandParamsBase {
         programmingMode: boolean;
     }
     interface IBuffer {
+        /**
+         * Enable or disable the workout programming mode. In the examples of the spec it is sent
+         * after the parameters of the workout (or of each interval), followed by
+         * setScreenState(Workout, PrepareToRowWorkout).
+         *
+         * Command: CSAFE_PM_CONFIGURE_WORKOUT (0x14), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 programming mode (0 disable, 1 enable).
+         * Response: none, only the status byte of the frame.
+         */
         setConfigureWorkout(params: ICommandsetConfigureWorkoutParams): IBuffer;
     }
     interface ICommandDistanceParams extends ICommandSetStandardValue {
         unit: Unit;
     }
     interface IBuffer {
+        /**
+         * Set the horizontal distance goal of a public CSAFE workout.
+         * Limits: 100 m to 50,000 m (100,000 m on a PM5 BikeErg). The PM checks the limits when setProgram is sent with Programmed (0); if a value is out of range, the whole workout is rejected (status PrevReject).
+         *
+         * Command: CSAFE_SETHORIZONTAL_CMD (0x21), public CSAFE long command.
+         * Sends: bytes 0-1 distance (least significant byte first), byte 2 units specifier
+         * (for example 0x21 km).
+         * Response: none, only the status byte of the frame.
+         */
         setDistance(params: ICommandDistanceParams): IBuffer;
     }
     interface ICommandsIntervalTypeParams extends ICommandParamsBase {
         value: IntervalType;
     }
     interface IBuffer {
+        /**
+         * Set the type of the interval that is being programmed (variable interval workouts).
+         *
+         * Command: CSAFE_PM_SET_INTERVALTYPE (0x17), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0: 0 time, 1 distance, 2 rest, 3 time with undefined rest,
+         * 4 distance with undefined rest, 5 undefined rest, 6 calorie, 7 calorie with undefined rest,
+         * 8 watt-minute, 9 watt-minute with undefined rest.
+         * Response: none, only the status byte of the frame.
+         */
         setIntervalType(params: ICommandsIntervalTypeParams): IBuffer;
     }
     interface ICommandPowerParams extends ICommandSetStandardValue {
         unit: Unit;
     }
     interface IBuffer {
+        /**
+         * Set the power goal of a public CSAFE workout. On the PM this also sets the target pace
+         * of the pace boat, for all display units.
+         *
+         * Command: CSAFE_SETPOWER_CMD (0x34), public CSAFE long command.
+         * Sends: bytes 0-1 stroke watts (least significant byte first), byte 2 units specifier
+         * (0x58 watts).
+         * Response: none, only the status byte of the frame.
+         */
         setPower(params: ICommandPowerParams): IBuffer;
     }
     interface ICommandProgramParams extends ICommandParamsBase {
         value: Program;
     }
     interface IBuffer {
+        /**
+         * Select the workout: Programmed (0) uses the goals set before with the public commands
+         * (setWork, setDistance, setPower ...), 1-5 the standard list, 6-10 the custom list,
+         * 11-15 the favorites.
+         * The PM checks the limits when setProgram is sent with Programmed (0); if a value is out of range, the whole workout is rejected (status PrevReject).
+         *
+         * Command: CSAFE_SETPROGRAM_CMD (0x24), public CSAFE long command.
+         * Sends: byte 0 workout number, byte 1 unused (0).
+         * Response: none, only the status byte of the frame.
+         */
         setProgram(params: ICommandProgramParams): IBuffer;
     }
     interface ICommandsetRestDurationParams extends ICommandParamsBase {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the rest time of a (fixed or variable) interval workout, in seconds.
+         *
+         * Command: CSAFE_PM_SET_RESTDURATION (0x04), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: bytes 0-1, rest duration (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setRestDuration(params: ICommandsetRestDurationParams): IBuffer;
     }
     interface ICommandSetSplitDurationParams extends ICommandParamsBase {
@@ -1908,30 +2622,79 @@ declare namespace ergometer.csafe {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the split duration of the workout: time in 0.01 seconds, distance in meters,
+         * calories in calories.
+         * Limits: at least 20 seconds or 100 m, and at most 30 splits per workout (PM3/PM4) or
+         * 50 (PM5); not longer than the workout goal.
+         * For a variable interval workout with undefined rest, set a split distance of 0.
+         *
+         * Command: CSAFE_PM_SET_SPLITDURATION (0x05), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 duration type (0 time, 0x40 calories, 0x80 distance, 0xC0 watt-minutes),
+         * bytes 1-4 duration (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setSplitDuration(params: ICommandSetSplitDurationParams): IBuffer;
     }
     interface ICommandsetTargetAverageWattParams extends ICommandParamsBase {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the target average power, in watts.
+         *
+         * Command: CSAFE_PM_SET_TARGETAVGWATTS (0x15), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: bytes 0-1, average watts (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setTargetAverageWatt(params: ICommandsetTargetAverageWattParams): IBuffer;
     }
     interface ICommandssTargetCaloriesPerHourParams extends ICommandParamsBase {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the target caloric burn rate, in calories per hour.
+         *
+         * Command: CSAFE_PM_SET_TARGETCALSPERHR (0x16), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: bytes 0-1, cals/hr (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setTargetCaloriesPerHour(params: ICommandssTargetCaloriesPerHourParams): IBuffer;
     }
     interface ICommandSetTargetPaceTimeParams extends ICommandParamsBase {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the target pace time, in 0.01 seconds (1:40 is 10000).
+         *
+         * Command: CSAFE_PM_SET_TARGETPACETIME (0x06), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: bytes 0-3, pace time (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setTargetPaceTime(params: ICommandSetTargetPaceTimeParams): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Set the total calories goal of a public CSAFE workout. The spec notes that on the PM
+         * a power goal (setPower) is enough to set the target pace for all display units.
+         *
+         * Command: CSAFE_SETCALORIES_CMD (0x23), public CSAFE long command.
+         * Sends: bytes 0-1, total calories (least significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setTotalCalories(params: ICommandSetStandardValue): IBuffer;
     }
     interface IBuffer {
+        /**
+         * Set the time goal of a public CSAFE workout.
+         * Limits: 0:00:20 to 9:59:59. The PM checks the limits when setProgram is sent with Programmed (0); if a value is out of range, the whole workout is rejected (status PrevReject).
+         *
+         * Command: CSAFE_SETTWORK_CMD (0x20), public CSAFE long command.
+         * Sends: byte 0 hours, byte 1 minutes, byte 2 seconds.
+         * Response: none, only the status byte of the frame.
+         */
         setWork(params: ICommandTimeParams): IBuffer;
     }
     interface ICommandSetWorkoutDurationParams extends ICommandParamsBase {
@@ -1939,18 +2702,48 @@ declare namespace ergometer.csafe {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the duration of the workout (or of the interval being programmed): time in
+         * 0.01 seconds, distance in meters, calories in calories.
+         * When using usb you need to authenticate first (setAuthenticationPassword), please contact
+         * Concept2 for this.
+         *
+         * Command: CSAFE_PM_SET_WORKOUTDURATION (0x03), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 duration type (0 time, 0x40 calories, 0x80 distance, 0xC0 watt-minutes),
+         * bytes 1-4 duration (most significant byte first).
+         * Response: none, only the status byte of the frame.
+         */
         setWorkoutDuration(params: ICommandSetWorkoutDurationParams): IBuffer;
     }
     interface ICommandsWorkoutIntervalCountParams extends ICommandParamsBase {
         value: number;
     }
     interface IBuffer {
+        /**
+         * Set the index of the interval that is being programmed, for a variable interval workout.
+         * The first interval has index 0. Send it before the parameters of each interval.
+         *
+         * Command: CSAFE_PM_SET_WORKOUTINTERVALCOUNT (0x18), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0, interval count (index).
+         * Response: none, only the status byte of the frame.
+         */
         setWorkoutIntervalCount(params: ICommandsWorkoutIntervalCountParams): IBuffer;
     }
     interface ICommandSetWorkoutTypeParams extends ICommandParamsBase {
         value: WorkoutType;
     }
     interface IBuffer {
+        /**
+         * Set the type of the workout.
+         *
+         * Command: CSAFE_PM_SET_WORKOUTTYPE (0x01), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0, workout type (see WorkoutType): 0 just row, 1 just row with splits,
+         * 2 fixed distance, 3 fixed distance with splits, 4 fixed time, 5 fixed time with splits,
+         * 6 fixed time interval, 7 fixed distance interval, 8 variable interval,
+         * 9 variable interval with undefined rest, 10 fixed calorie with splits,
+         * 11 fixed watt-minute with splits, 12 fixed calorie interval.
+         * Response: none, only the status byte of the frame.
+         */
         setWorkoutType(params: ICommandSetWorkoutTypeParams): IBuffer;
     }
 }

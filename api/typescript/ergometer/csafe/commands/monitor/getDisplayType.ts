@@ -6,7 +6,13 @@ export interface ICommandGetDisplayType extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the display type (standard, force velocity, pace boat, per stroke, simple, target) */
+        /**
+         * The display type of the workout screen.
+         *
+         * Command: CSAFE_PM_GET_DISPLAYTYPE (0x8A), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0: 0 standard, 1 force/velocity curve, 2 pace boat, 3 per stroke,
+         * 4 simple (large format), 5 target.
+         */
         getDisplayType(params: ICommandGetDisplayType): IBuffer;
     }
 }

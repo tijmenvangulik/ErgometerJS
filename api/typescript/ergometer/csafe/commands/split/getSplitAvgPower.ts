@@ -6,7 +6,12 @@ export interface ICommandGetSplitAvgPower extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average power of the current split in watts */
+        /**
+         * Average power of the current split, in watts.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_POWER (0xAC), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average watts (most significant byte first).
+         */
         getSplitAvgPower(params: ICommandGetSplitAvgPower): IBuffer;
     }
 }

@@ -4,7 +4,13 @@ export interface ICommandGetUserId extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the user id as ascii digits (number of digits depends on the id digits configuration) */
+        /**
+         * The user id, as ascii digits.
+         *
+         * Command: CSAFE_GETID_CMD (0x92), public CSAFE short command.
+         * Response: one ascii digit per byte, most significant first. The number of digits
+         * is the id digits setting (2-5, default 5); the default id is 00000.
+         */
         getUserId(params: ICommandGetUserId): IBuffer;
     }
 }

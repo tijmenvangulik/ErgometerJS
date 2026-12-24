@@ -6,6 +6,14 @@ export interface ICommandDateParams extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
+        /**
+         * Set the date of the PM.
+         *
+         * Command: CSAFE_SETDATE_CMD (0x12), public CSAFE long command.
+         * Sends: byte 0 year, byte 1 month, byte 2 day. The spec does not say how the year is coded
+         * in one byte; this command sends the lowest byte of year.
+         * Response: none, only the status byte of the frame.
+         */
         setDate(params: ICommandDateParams): IBuffer;
     }
 }

@@ -6,7 +6,14 @@ export interface ICommandGetPace  extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        getPace(params : ICommandParamsBase) : IBuffer;
+        /**
+         * The pace of the last stroke.
+         *
+         * Command: CSAFE_GETPACE_CMD (0xA6), public CSAFE short command.
+         * Response: bytes 0-1 stroke pace (least significant byte first), byte 2 units specifier
+         * (not passed on). The spec gives no unit.
+         */
+        getPace(params : ICommandGetPace) : IBuffer;
     }
 }
 

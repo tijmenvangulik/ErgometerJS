@@ -5,7 +5,12 @@ export interface ICommandGetErgMachineType extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the type of the machine (rower model, ski erg, bike erg ...) */
+        /**
+         * The type of the machine (rower model, slides, dynamic, ski erg, bike erg ...).
+         *
+         * Command: CSAFE_PM_GET_ERGMACHINETYPE (0xED), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0, erg machine type (see ErgmachineType).
+         */
         getErgMachineType(params: ICommandGetErgMachineType): IBuffer;
     }
 }

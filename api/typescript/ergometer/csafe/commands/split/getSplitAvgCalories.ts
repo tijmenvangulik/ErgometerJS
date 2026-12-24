@@ -6,7 +6,12 @@ export interface ICommandGetSplitAvgCalories extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average calories of the current split */
+        /**
+         * Average calories of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_CALORIES (0xAE), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, split average calories (most significant byte first).
+         */
         getSplitAvgCalories(params: ICommandGetSplitAvgCalories): IBuffer;
     }
 }

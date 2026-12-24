@@ -137,11 +137,17 @@ export declare enum StrokeState {
     dwellingAfterDriveState = 3,
     recoveryState = 4
 }
+/**
+ * Workout Duration Type, the type byte of setWorkoutDuration, setSplitDuration and getWorkoutDuration.
+ * The values are those of the DurationTypes enum in appendix A of the Concept2 CSAFE spec.
+ */
 export declare enum WorkoutDurationType {
     time = 0,
     calories = 64,
-    wattMin = 96,
+    /** watt-minutes (older versions of this library used 0x60, which only the setWorkoutDuration table of the spec lists) */
+    wattMin = 192,
     distance = 128,
+    /** @deprecated use wattMin, the spec has no "watts" duration type; 0xC0 is watt-minutes */
     watts = 192
 }
 export declare enum SampleRate {

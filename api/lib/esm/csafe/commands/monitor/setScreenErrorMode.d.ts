@@ -4,7 +4,13 @@ export interface ICommandSetScreenErrorModeParams extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** enable or disable the display of error screens on the monitor */
+        /**
+         * Enable or disable the display of error screens on the PM.
+         *
+         * Command: CSAFE_PM_SET_SCREENERRORMODE (0x27), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 mode (0 disable, 1 enable).
+         * Response: none, only the status byte of the frame.
+         */
         setScreenErrorMode(params: ICommandSetScreenErrorModeParams): IBuffer;
     }
 }

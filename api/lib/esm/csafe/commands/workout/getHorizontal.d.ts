@@ -4,6 +4,13 @@ export interface ICommandGetHorizontal extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        getHorizontal(params: ICommandParamsBase): IBuffer;
+        /**
+         * The horizontal distance of the workout, without its unit (see getDistance).
+         *
+         * Command: CSAFE_GETHORIZONTAL_CMD (0xA1), public CSAFE short command.
+         * Response: bytes 0-1 horizontal distance (least significant byte first), byte 2 units specifier
+         * (not passed on).
+         */
+        getHorizontal(params: ICommandGetHorizontal): IBuffer;
     }
 }

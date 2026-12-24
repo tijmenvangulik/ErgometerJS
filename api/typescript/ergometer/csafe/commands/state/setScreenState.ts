@@ -10,7 +10,18 @@ export interface ICommandSetScreenStateParams extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        //works on usb and blue tooth
+        /**
+         * Change the screen of the PM, for example to start a programmed workout
+         * (Workout, PrepareToRowWorkout) or to end the current one (Workout, TerminateWorkout).
+         * Works on usb and bluetooth.
+         * The PM answers at once, but handles the command later (its user interface runs at 2-5 Hz):
+         * wait about a second, or poll getScreenStateStatus.
+         *
+         * Command: CSAFE_PM_SET_SCREENSTATE (0x13), C2 proprietary, sent in the CSAFE_SETPMCFG_CMD (0x76) wrapper.
+         * Sends: byte 0 screen type (0 none, 1 workout, 2 race, 3 csafe, 4 diagnostic, 5 manufacturing),
+         * byte 1 screen value (ScreenValue for workout, ScreenValueCsafe for csafe).
+         * Response: none, only the status byte of the frame.
+         */
         setScreenState(params: ICommandSetScreenStateParams): IBuffer;
     }
 }

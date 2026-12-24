@@ -4,7 +4,12 @@ export interface ICommandGetHeartRateState extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the heart rate state */
+        /**
+         * The heart rate state.
+         *
+         * Command: CSAFE_PM_GET_HEARTRATESTATE (0xC3), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, heart rate state. The spec does not list the values.
+         */
         getHeartRateState(params: ICommandGetHeartRateState): IBuffer;
     }
 }

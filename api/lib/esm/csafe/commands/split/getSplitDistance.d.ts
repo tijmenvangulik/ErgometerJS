@@ -4,7 +4,13 @@ export interface ICommandGetSplitDistance extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** work distance of the current split in meters */
+        /**
+         * Work distance of the current split.
+         *
+         * Command: CSAFE_PM_GET_SPLITDISTANCE (0xBB), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, work distance per split (most significant byte first).
+         * The spec gives no unit; on a PM5 it is meters.
+         */
         getSplitDistance(params: ICommandGetSplitDistance): IBuffer;
     }
 }

@@ -4,7 +4,12 @@ export interface ICommandGetSerialNumber extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the 9 digit serial number of the monitor */
+        /**
+         * The 9 digit serial number of the PM.
+         *
+         * Command: CSAFE_GETSERIAL_CMD (0x94), public CSAFE short command.
+         * Response: 9 ascii digits, most significant digit first.
+         */
         getSerialNumber(params: ICommandGetSerialNumber): IBuffer;
     }
 }

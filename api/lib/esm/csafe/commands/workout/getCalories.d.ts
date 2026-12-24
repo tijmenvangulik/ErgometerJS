@@ -4,6 +4,12 @@ export interface ICommandGetCalories extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        getCalories(params: ICommandParamsBase): IBuffer;
+        /**
+         * Total calories of the workout.
+         *
+         * Command: CSAFE_GETCALORIES_CMD (0xA3), public CSAFE short command.
+         * Response: bytes 0-1, total calories (least significant byte first).
+         */
+        getCalories(params: ICommandGetCalories): IBuffer;
     }
 }

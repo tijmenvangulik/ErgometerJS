@@ -4,6 +4,12 @@ export interface ICommandGetErrorCode extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
+        /**
+         * The error code of the PM (the error codes are listed in appendix D of the spec).
+         *
+         * Command: CSAFE_GETERRORCODE_CMD (0x9C), public CSAFE short command.
+         * Response: bytes 0-2, error code (least significant byte first).
+         */
         getErrorCode(params: ICommandGetErrorCode): IBuffer;
     }
 }

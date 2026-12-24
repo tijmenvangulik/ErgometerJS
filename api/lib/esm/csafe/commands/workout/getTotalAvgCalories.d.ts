@@ -4,7 +4,12 @@ export interface ICommandGetTotalAvgCalories extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average calories of the workout */
+        /**
+         * Average calories of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_AVG_CALORIES (0xB2), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total average calories (most significant byte first).
+         */
         getTotalAvgCalories(params: ICommandGetTotalAvgCalories): IBuffer;
     }
 }

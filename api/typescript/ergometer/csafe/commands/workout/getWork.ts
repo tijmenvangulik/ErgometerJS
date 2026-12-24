@@ -6,7 +6,13 @@ export interface ICommandGetWork extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        getWork(params: ICommandParamsBase): IBuffer;
+        /**
+         * The work time of the workout, passed on in milliseconds (whole seconds).
+         *
+         * Command: CSAFE_GETTWORK_CMD (0xA0), public CSAFE short command.
+         * Response: byte 0 hours, byte 1 minutes, byte 2 seconds.
+         */
+        getWork(params: ICommandGetWork): IBuffer;
     }
 }
 

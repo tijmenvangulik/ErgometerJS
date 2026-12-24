@@ -4,7 +4,12 @@ import { registerStandardShortCommand, type IBuffer, type ICommandParamsBase } f
 //this command has no response data, only the status byte is returned
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** reset the public csafe state machine */
+        /**
+         * Reset the public CSAFE state machine.
+         *
+         * Command: CSAFE_RESET_CMD (0x81), public CSAFE short command.
+         * Response: none, only the status byte of the frame.
+         */
         reset(params? : ICommandParamsBase) : IBuffer;
     }
 }

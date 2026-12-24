@@ -4,7 +4,12 @@ export interface ICommandGetWorkOther extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the work other value (calories or watt minutes for those workout types) */
+        /**
+         * The work other value (calories or watt minutes for those workout types).
+         *
+         * Command: CSAFE_PM_GET_WORKOTHER (0xE9), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: bytes 0-3, work other (most significant byte first). The spec does not describe it.
+         */
         getWorkOther(params: ICommandGetWorkOther): IBuffer;
     }
 }

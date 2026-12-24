@@ -6,7 +6,12 @@ export interface ICommandGetFlywheelSpeed extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the flywheel speed in rpm */
+        /**
+         * The flywheel speed, in rpm.
+         *
+         * Command: CSAFE_PM_GET_FLYWHEELSPEED (0xEC), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: bytes 0-1, flywheel speed in rpm (most significant byte first).
+         */
         getFlywheelSpeed(params: ICommandGetFlywheelSpeed): IBuffer;
     }
 }

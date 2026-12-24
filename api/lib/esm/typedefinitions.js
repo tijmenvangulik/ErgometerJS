@@ -152,13 +152,18 @@ export var StrokeState =
     StrokeState[StrokeState["dwellingAfterDriveState"] = 3] = "dwellingAfterDriveState";
     StrokeState[StrokeState["recoveryState"] = 4] = "recoveryState";
 return StrokeState; })({});
-//Workout Duration Type
+/**
+ * Workout Duration Type, the type byte of setWorkoutDuration, setSplitDuration and getWorkoutDuration.
+ * The values are those of the DurationTypes enum in appendix A of the Concept2 CSAFE spec.
+ */
 export var WorkoutDurationType =
 /* @__PURE__ */ (function (WorkoutDurationType) {
     WorkoutDurationType[WorkoutDurationType["time"] = 0] = "time";
     WorkoutDurationType[WorkoutDurationType["calories"] = 64] = "calories";
-    WorkoutDurationType[WorkoutDurationType["wattMin"] = 96] = "wattMin";
+    /** watt-minutes (older versions of this library used 0x60, which only the setWorkoutDuration table of the spec lists) */
+    WorkoutDurationType[WorkoutDurationType["wattMin"] = 192] = "wattMin";
     WorkoutDurationType[WorkoutDurationType["distance"] = 128] = "distance";
+    /** @deprecated use wattMin, the spec has no "watts" duration type; 0xC0 is watt-minutes */
     WorkoutDurationType[WorkoutDurationType["watts"] = 192] = "watts";
 return WorkoutDurationType; })({});
 export var SampleRate =

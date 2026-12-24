@@ -6,7 +6,13 @@ export interface ICommandGetProjectedWorkTime extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** projected work time in 0.01 seconds */
+        /**
+         * Projected work time.
+         *
+         * Command: CSAFE_PM_GET_PROJECTED_WORKTIME (0xA1), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, projected work time (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getProjectedWorkTime(params: ICommandGetProjectedWorkTime): IBuffer;
     }
 }

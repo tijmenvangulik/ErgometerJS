@@ -6,7 +6,12 @@ export interface ICommandGetBatteryLevelPercent extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the battery level in percent */
+        /**
+         * The battery level, in percent.
+         *
+         * Command: CSAFE_PM_GET_BATTERYLEVELPERCENT (0x97), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0, battery level percent.
+         */
         getBatteryLevelPercent(params: ICommandGetBatteryLevelPercent): IBuffer;
     }
 }

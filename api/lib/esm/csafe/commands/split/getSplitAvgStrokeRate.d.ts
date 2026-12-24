@@ -4,7 +4,12 @@ export interface ICommandGetSplitAvgStrokeRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average stroke rate of the current split/interval */
+        /**
+         * Average stroke rate of the current split or interval, in strokes per minute.
+         *
+         * Command: CSAFE_PM_GET_SPLIT_AVG_STROKERATE (0xB4), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, split/interval average strokes/min.
+         */
         getSplitAvgStrokeRate(params: ICommandGetSplitAvgStrokeRate): IBuffer;
     }
 }

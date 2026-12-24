@@ -4,6 +4,12 @@ export interface ICommandHeartRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        getHeartRate(params: ICommandParamsBase): IBuffer;
+        /**
+         * Current heart rate, in beats per minute.
+         *
+         * Command: CSAFE_GETHRCUR_CMD (0xB0), public CSAFE short command.
+         * Response: byte 0, beats/min.
+         */
+        getHeartRate(params: ICommandHeartRate): IBuffer;
     }
 }

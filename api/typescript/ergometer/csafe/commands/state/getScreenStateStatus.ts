@@ -12,7 +12,14 @@ export interface ICommandGetScreenStateStatus extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the state of the last screen state command (setScreenState) */
+        /**
+         * The status of the last screen state command (setScreenState). Poll it to know when
+         * the PM has finished the command.
+         *
+         * Command: CSAFE_PM_GET_SCREENSTATESTATUS (0x86), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: byte 0 screen type, byte 1 screen value, byte 2 status
+         * (0 inactive or done, 1 pending, 2 in progress).
+         */
         getScreenStateStatus(params: ICommandGetScreenStateStatus): IBuffer;
     }
 }

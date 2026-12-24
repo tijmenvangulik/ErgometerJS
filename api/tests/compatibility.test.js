@@ -20,7 +20,24 @@ const ESM = path.join(h.API, "lib", "esm", "index.js");
 const CJS = path.join(h.API, "lib", "cjs", "index.js");
 const NEW_TYPES = path.join(h.API, "lib", "ergometer.d.ts");
 /** full names of types, members or csafe commands which are different from 1.7.2 on purpose */
-const INTENDED_CHANGES = new Set([]);
+const INTENDED_CHANGES = new Set([
+    //declared with their own params interface instead of ICommandParamsBase, so onDataReceived is typed
+    "ergometer.csafe.IBuffer#.getHeartRate",
+    "ergometer.csafe.IBuffer#.getCadence",
+    "ergometer.csafe.IBuffer#.getPace",
+    "ergometer.csafe.IBuffer#.getPower",
+    "ergometer.csafe.IBuffer#.getCalories",
+    "ergometer.csafe.IBuffer#.getDistance",
+    "ergometer.csafe.IBuffer#.getHorizontal",
+    "ergometer.csafe.IBuffer#.getWork",
+    "ergometer.csafe.IBuffer#.getWorkoutIntervalCount",
+    "ergometer.csafe.IBuffer#.getWorkoutIntervalRestTime",
+    "ergometer.csafe.IBuffer#.getWorkoutIntervalType",
+    "ergometer.csafe.IBuffer#.getWorkoutState",
+    "ergometer.csafe.IBuffer#.getWorkoutType",
+    //0x60 was wrong, the Concept2 CSAFE spec uses 0xC0 for watt-minutes
+    "ergometer.WorkoutDurationType.wattMin",
+]);
 
 function runtimeMembers(object, prefix, result = new Map()) {
     for (const name of Object.getOwnPropertyNames(object)) {

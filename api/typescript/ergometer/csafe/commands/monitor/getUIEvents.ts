@@ -6,7 +6,14 @@ export interface ICommandGetUIEvents extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the user interface events (button presses) of the monitor as a 16 bit value */
+        /**
+         * The user interface events (button presses) of the PM, as a 16 bit value.
+         *
+         * Command: CSAFE_PM_GET_UI_EVENTS (0x6D), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Sends: byte 0, 0 (unused).
+         * Response: bytes 0-1 user interface events (most significant byte first).
+         * The spec does not define the bits.
+         */
         getUIEvents(params: ICommandGetUIEvents): IBuffer;
     }
 }

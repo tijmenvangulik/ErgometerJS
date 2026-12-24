@@ -6,7 +6,12 @@ export interface ICommandGetRestAvgHeartRate extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** average heart rate of the rest interval */
+        /**
+         * Average heart rate of the rest interval, in beats per minute.
+         *
+         * Command: CSAFE_PM_GET_REST_AVG_HEARTRATE (0xB8), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: byte 0, rest interval average beats/min.
+         */
         getRestAvgHeartRate(params: ICommandGetRestAvgHeartRate): IBuffer;
     }
 }

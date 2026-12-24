@@ -6,7 +6,12 @@ export interface ICommandGetFirmwareVersion extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** the firmware version of the monitor as text */
+        /**
+         * The firmware version of the PM, as text.
+         *
+         * Command: CSAFE_PM_GET_FW_VERSION (0x80), C2 proprietary, sent in the CSAFE_GETPMCFG_CMD (0x7E) wrapper.
+         * Response: 16 bytes firmware exe version, most significant byte first.
+         */
         getFirmwareVersion(params: ICommandGetFirmwareVersion): IBuffer;
     }
 }

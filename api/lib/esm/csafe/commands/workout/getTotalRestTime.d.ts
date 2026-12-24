@@ -4,7 +4,13 @@ export interface ICommandGetTotalRestTime extends ICommandParamsBase {
 }
 declare module "../../command_core.js" {
     interface IBuffer {
-        /** total rest time in 0.01 seconds */
+        /**
+         * Total rest time of the workout.
+         *
+         * Command: CSAFE_PM_GET_TOTAL_RESTTIME (0xA2), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Response: bytes 0-3, total rest time (most significant byte first).
+         * The spec gives no unit; on a PM5 it is 0.01 seconds.
+         */
         getTotalRestTime(params: ICommandGetTotalRestTime): IBuffer;
     }
 }
