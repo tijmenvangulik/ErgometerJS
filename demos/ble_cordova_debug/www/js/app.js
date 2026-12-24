@@ -4295,7 +4295,8 @@
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_LO"] = 13] = "REST_TIME_LO";
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_MID"] = 14] = "REST_TIME_MID";
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_HI"] = 15] = "REST_TIME_HI";
-    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 16] = "BLE_PAYLOAD_SIZE";
+    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["ERG_MACHINE_TYPE"] = 16] = "ERG_MACHINE_TYPE";
+    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 17] = "BLE_PAYLOAD_SIZE";
     return PM_Extra_Status1_BLE_Payload2;
   })(PM_Extra_Status1_BLE_Payload || {});
   var PM_Mux_Extra_Status1_BLE_Payload = /* @__PURE__ */ ((PM_Mux_Extra_Status1_BLE_Payload2) => {
@@ -4317,7 +4318,8 @@
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["REST_TIME_HI"] = 15] = "REST_TIME_HI";
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["AVG_POWER_LO"] = 16] = "AVG_POWER_LO";
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["AVG_POWER_HI"] = 17] = "AVG_POWER_HI";
-    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 18] = "BLE_PAYLOAD_SIZE";
+    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["ERG_MACHINE_TYPE"] = 18] = "ERG_MACHINE_TYPE";
+    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 19] = "BLE_PAYLOAD_SIZE";
     return PM_Mux_Extra_Status1_BLE_Payload2;
   })(PM_Mux_Extra_Status1_BLE_Payload || {});
   var PM_Extra_Status2_BLE_Payload = /* @__PURE__ */ ((PM_Extra_Status2_BLE_Payload2) => {
@@ -4493,7 +4495,8 @@
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["POWER_HI"] = 15] = "POWER_HI";
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["AVG_DRAG_FACTOR"] = 16] = "AVG_DRAG_FACTOR";
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["INT_NUMBER"] = 17] = "INT_NUMBER";
-    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 18] = "BLE_PAYLOAD_SIZE";
+    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["ERG_MACHINE_TYPE"] = 18] = "ERG_MACHINE_TYPE";
+    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 19] = "BLE_PAYLOAD_SIZE";
     return PM_Extra_Split_Interval_Data_BLE_Payload2;
   })(PM_Extra_Split_Interval_Data_BLE_Payload || {});
   var PM_Workout_Summary_Data_BLE_Payload = /* @__PURE__ */ ((PM_Workout_Summary_Data_BLE_Payload2) => {
@@ -5668,10 +5671,15 @@
         restDistance: data.getUint16(11 /* REST_DISTANCE_LO */, true),
         restTime: getUint24(data, 13 /* REST_TIME_LO */) * 10,
         //mili seconds
-        averagePower: null
+        averagePower: null,
+        ergMachineType: null
       };
       if (data.byteLength > 17 /* AVG_POWER_HI */)
         parsed.averagePower = data.getUint16(16 /* AVG_POWER_LO */, true);
+      if (data.byteLength > 18 /* ERG_MACHINE_TYPE */)
+        parsed.ergMachineType = data.getUint8(18 /* ERG_MACHINE_TYPE */);
+      else if (data.byteLength == 17 /* BLE_PAYLOAD_SIZE */)
+        parsed.ergMachineType = data.getUint8(16 /* ERG_MACHINE_TYPE */);
       if (JSON.stringify(this.rowingAdditionalStatus1) !== JSON.stringify(parsed)) {
         this.rowingAdditionalStatus1Event.pub(parsed);
         this._rowingAdditionalStatus1 = parsed;
@@ -5850,8 +5858,11 @@
         //m/s
         intervalPower: data.getUint16(14 /* POWER_LO */, true),
         splitAverageDragFactor: data.getUint8(16 /* AVG_DRAG_FACTOR */),
-        intervalNumber: data.getUint8(17 /* INT_NUMBER */)
+        intervalNumber: data.getUint8(17 /* INT_NUMBER */),
+        ergMachineType: null
       };
+      if (data.byteLength > 18 /* ERG_MACHINE_TYPE */)
+        parsed.ergMachineType = data.getUint8(18 /* ERG_MACHINE_TYPE */);
       if (JSON.stringify(this.rowingAdditionalSplitIntervalData) !== JSON.stringify(parsed)) {
         this.rowingAdditionalSplitIntervalDataEvent.pub(parsed);
         this._rowingAdditionalSplitIntervalData = parsed;
@@ -5930,12 +5941,17 @@
      * @param data
      */
     handleAdditionalWorkoutSummaryData2(data) {
+      var gameIdentifier = data.getUint8(6 /* GAME_ID */);
       var parsed = {
         logEntryDate: data.getUint16(0 /* LOG_DATE_LO */, true),
         logEntryTime: data.getUint16(2 /* LOG_TIME_LO */, true),
         averagePace: data.getUint16(4 /* AVG_PACE_LO */, true) * 100,
         //0.1 sec lsb -> ms
-        gameIdentifier: data.getUint8(6 /* GAME_ID */),
+        gameIdentifier,
+        gameId: gameIdentifier & 15,
+        //lower nibble
+        workoutVerified: (gameIdentifier & 240) >> 4,
+        //upper nibble
         gameScore: data.getUint16(7 /* GAME_SCORE_LO */, true),
         ergMachineType: data.getUint8(9 /* MACHINE_TYPE */)
       };

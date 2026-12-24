@@ -67,6 +67,27 @@ function runModules(file, scenario, argument) {
 }
 
 /** run a scenario with 1.7.2 and with all new versions, returns [name of the version, result] */
+/** fields which were added to the data of an event on purpose: they must be there, and are left out when comparing with 1.7.2 */
+const ADDED_EVENT_FIELDS = {
+    rowingAdditionalStatus1Event: ["ergMachineType"],
+    rowingAdditionalSplitIntervalDataEvent: ["ergMachineType"],
+    additionalWorkoutSummaryData2Event: ["gameId", "workoutVerified"],
+};
+
+function withoutAddedEventFields(events) {
+    if (!Array.isArray(events)) return events;
+    return events.map((event) => {
+        const match = typeof event === "string" && /^(\S+) (\w+) (.*)$/s.exec(event);
+        if (!match || !ADDED_EVENT_FIELDS[match[2]]) return event;
+        const args = JSON.parse(match[3]);
+        for (const field of ADDED_EVENT_FIELDS[match[2]]) {
+            assert.ok(field in args[0], `${match[2]} has no ${field}`);
+            delete args[0][field];
+        }
+        return `${match[1]} ${match[2]} ${JSON.stringify(args)}`;
+    });
+}
+
 async function runVersions(scenario, argument) {
     const run = async (file) => {
         const clock = h.createClock();
@@ -74,7 +95,7 @@ async function runVersions(scenario, argument) {
     };
     const [expected, script, minified, modules, commonJs] = await Promise.all([run(h.OLD), run(h.NEW), run(h.MIN),
         runModules(ESM, scenario, argument), runModules(CJS, scenario, argument)]);
-    return { expected, versions: Object.entries({ script, minified, modules, commonJs }) };
+    return { expected, versions: Object.entries({ script, minified, modules, commonJs }).map(([name, result]) => [name, withoutAddedEventFields(result)]) };
 }
 
 function countEvents(events, name) {

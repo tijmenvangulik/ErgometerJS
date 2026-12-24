@@ -1081,6 +1081,16 @@ var ergometer = (() => {
     return data.getUint8(0);
   });
 
+  // api/lib/esm/csafe/commands/monitor/getCurrentWorkoutHash.js
+  registerStandardProprietaryGetData("getCurrentWorkoutHash", 114, (data) => {
+    var hash = "";
+    for (var i = 0; i < 8 && i < data.byteLength; i++)
+      hash += ("0" + data.getUint8(i).toString(16).toUpperCase()).slice(-2);
+    return hash;
+  }, (params) => {
+    return [0];
+  });
+
   // api/lib/esm/csafe/commands/monitor/getDateTime.js
   registerStandardProprietaryGetConfig("getDateTime", 133, (data) => {
     var hours = data.getUint8(0) % 12 + (data.getUint8(2) ? 12 : 0);
@@ -5077,10 +5087,21 @@ var ergometer = (() => {
           /* ble.PM_Extra_Status1_BLE_Payload.REST_TIME_LO */
         ) * 10,
         //mili seconds
-        averagePower: null
+        averagePower: null,
+        ergMachineType: null
       };
       if (data.byteLength > 17)
         parsed.averagePower = data.getUint16(16, true);
+      if (data.byteLength > 18)
+        parsed.ergMachineType = data.getUint8(
+          18
+          /* ble.PM_Mux_Extra_Status1_BLE_Payload.ERG_MACHINE_TYPE */
+        );
+      else if (data.byteLength == 17)
+        parsed.ergMachineType = data.getUint8(
+          16
+          /* ble.PM_Extra_Status1_BLE_Payload.ERG_MACHINE_TYPE */
+        );
       if (JSON.stringify(this.rowingAdditionalStatus1) !== JSON.stringify(parsed)) {
         this.rowingAdditionalStatus1Event.pub(parsed);
         this._rowingAdditionalStatus1 = parsed;
@@ -5424,8 +5445,14 @@ var ergometer = (() => {
         intervalNumber: data.getUint8(
           17
           /* ble.PM_Extra_Split_Interval_Data_BLE_Payload.INT_NUMBER */
-        )
+        ),
+        ergMachineType: null
       };
+      if (data.byteLength > 18)
+        parsed.ergMachineType = data.getUint8(
+          18
+          /* ble.PM_Extra_Split_Interval_Data_BLE_Payload.ERG_MACHINE_TYPE */
+        );
       if (JSON.stringify(this.rowingAdditionalSplitIntervalData) !== JSON.stringify(parsed)) {
         this.rowingAdditionalSplitIntervalDataEvent.pub(parsed);
         this._rowingAdditionalSplitIntervalData = parsed;
@@ -5553,15 +5580,20 @@ var ergometer = (() => {
      * @param data
      */
     handleAdditionalWorkoutSummaryData2(data) {
+      var gameIdentifier = data.getUint8(
+        6
+        /* ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.GAME_ID */
+      );
       var parsed = {
         logEntryDate: data.getUint16(0, true),
         logEntryTime: data.getUint16(2, true),
         averagePace: data.getUint16(4, true) * 100,
         //0.1 sec lsb -> ms
-        gameIdentifier: data.getUint8(
-          6
-          /* ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.GAME_ID */
-        ),
+        gameIdentifier,
+        gameId: gameIdentifier & 15,
+        //lower nibble
+        workoutVerified: (gameIdentifier & 240) >> 4,
+        //upper nibble
         gameScore: data.getUint16(7, true),
         ergMachineType: data.getUint8(
           9

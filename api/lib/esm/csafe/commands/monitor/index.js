@@ -1,4 +1,5 @@
 export * from "./getBatteryLevelPercent.js";
+export * from "./getCurrentWorkoutHash.js";
 export * from "./getDateTime.js";
 export * from "./getDisplayType.js";
 export * from "./getDisplayUnits.js";

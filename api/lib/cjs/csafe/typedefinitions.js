@@ -531,7 +531,7 @@ var PM_LONG_PULL_DATA_CMDS;
     // Unused,                                                      // 0x6F
     PM_LONG_PULL_DATA_CMDS[PM_LONG_PULL_DATA_CMDS["CSAFE_PM_GET_DIAGLOG_RECORD_NUM"] = 112] = "CSAFE_PM_GET_DIAGLOG_RECORD_NUM";
     PM_LONG_PULL_DATA_CMDS[PM_LONG_PULL_DATA_CMDS["CSAFE_PM_GET_DIAGLOG_RECORD"] = 113] = "CSAFE_PM_GET_DIAGLOG_RECORD";
-    // Unused,                                                      // 0x72
+    PM_LONG_PULL_DATA_CMDS[PM_LONG_PULL_DATA_CMDS["PM_GET_CURRENT_WORKOUT_HASH"] = 114] = "PM_GET_CURRENT_WORKOUT_HASH";
     // Unused,                                                      // 0x73
     // Unused,                                                      // 0x74
     // Unused,                                                      // 0x75

@@ -564,7 +564,7 @@ export const enum PM_LONG_PULL_DATA_CMDS {
     // Unused,                                                      // 0x6F
     CSAFE_PM_GET_DIAGLOG_RECORD_NUM =0x70,                          // 0x70
     CSAFE_PM_GET_DIAGLOG_RECORD,                                    // 0x71
-    // Unused,                                                      // 0x72
+    PM_GET_CURRENT_WORKOUT_HASH = 0x72,                             // 0x72
     // Unused,                                                      // 0x73
     // Unused,                                                      // 0x74
     // Unused,                                                      // 0x75

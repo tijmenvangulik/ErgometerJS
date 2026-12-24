@@ -15,6 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./getBatteryLevelPercent.js"), exports);
+__exportStar(require("./getCurrentWorkoutHash.js"), exports);
 __exportStar(require("./getDateTime.js"), exports);
 __exportStar(require("./getDisplayType.js"), exports);
 __exportStar(require("./getDisplayUnits.js"), exports);

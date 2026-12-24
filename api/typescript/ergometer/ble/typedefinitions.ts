@@ -122,6 +122,8 @@ export const enum PM_Extra_Status1_BLE_Payload
     REST_TIME_LO,
     REST_TIME_MID,
     REST_TIME_HI,
+    /** erg machine type, not sent by older firmware */
+    ERG_MACHINE_TYPE,
     BLE_PAYLOAD_SIZE
 }
 
@@ -146,6 +148,8 @@ export const enum PM_Mux_Extra_Status1_BLE_Payload
     REST_TIME_HI,
     AVG_POWER_LO,
     AVG_POWER_HI,
+    /** erg machine type, not sent by older firmware */
+    ERG_MACHINE_TYPE,
     BLE_PAYLOAD_SIZE
 }
 
@@ -349,6 +353,8 @@ export const enum PM_Extra_Split_Interval_Data_BLE_Payload
     POWER_HI,
     AVG_DRAG_FACTOR,
     INT_NUMBER,
+    /** erg machine type, not sent by older firmware */
+    ERG_MACHINE_TYPE,
     BLE_PAYLOAD_SIZE
 }
 

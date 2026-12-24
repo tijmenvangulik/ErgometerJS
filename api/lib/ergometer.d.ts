@@ -23,7 +23,18 @@ declare namespace ergometer {
         slidesDynamic = 32,
         staticDyno = 64,
         staticSki = 128,
-        num = 129
+        /** not the number of machine types of the spec (227); kept at 129 for compatibility */
+        num = 129,
+        staticSimulator = 7,
+        staticSkiSimulator = 143,
+        /** bike, no arms */
+        bike = 192,
+        bikeArms = 193,
+        bikeNoArms = 194,
+        bikeSimulator = 207,
+        multiErgRow = 224,
+        multiErgSki = 225,
+        multiErgBike = 226
     }
     const enum WorkoutType {
         justRowNoSplits = 0,
@@ -37,7 +48,20 @@ declare namespace ergometer {
         variableInterval = 8,
         variableUndefinedRestInterval = 9,
         fixedCalorie = 10,
-        fixedWattMinutes = 11
+        fixedWattMinutes = 11,
+        fixedCalorieInterval = 12
+    }
+    /**
+     * Game ID, the values of the Game ID enum in appendix A of the Concept2 CSAFE spec.
+     * In AdditionalWorkoutSummaryData2.gameIdentifier it is in the lowest 4 bits (`gameIdentifier & 0x0F`).
+     */
+    const enum GameId {
+        none = 0,
+        fish = 1,
+        dart = 2,
+        targetBasic = 3,
+        targetAdvanced = 4,
+        crossTraining = 5
     }
     const enum ScreenType {
         None = 0,
@@ -239,123 +263,280 @@ declare namespace ergometer {
         energyFootlb = 91,
         energyNm = 92
     }
+    /**
+     * Data of the C2 rowing general status characteristic (0x0031, 19 bytes), sent by `rowingGeneralStatusEvent`.
+     * In multiplexed mode it comes from the multiplexed characteristic with id 0x31.
+     * How often the PM sends it is set by `sampleRate` (status sample rate characteristic 0x0034, default 500 ms).
+     */
     interface RowingGeneralStatus {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
         elapsedTime: number;
+        /** distance of the workout, in meters (sent with 0.1 m resolution) */
         distance: number;
         workoutType: WorkoutType;
+        /** changes with where you are in the interval (work, rest ...); use workoutType to know whether the intervals are time or distance intervals */
         intervalType: IntervalType;
         workoutState: WorkoutState;
         rowingState: RowingState;
         strokeState: StrokeState;
+        /** total work distance (the value of CSAFE_PM_GET_WORKDISTANCE); the spec gives no unit */
         totalWorkDistance: number;
+        /** the programmed workout duration, in the unit of workoutDurationType: milliseconds for time, otherwise as sent by the PM.
+         * Not in the spec: its table for this characteristic is cut off after the total work distance. */
         workoutDuration: number;
+        /** the type of workoutDuration. Not in the spec (the table is cut off) */
         workoutDurationType: WorkoutDurationType;
+        /** the drag factor. Not in the spec (the table is cut off) */
         dragFactor: number;
     }
+    /**
+     * Data of the C2 rowing additional status 1 characteristic (0x0032, 17 bytes; multiplexed id 0x32, 19 bytes),
+     * sent by `rowingAdditionalStatus1Event`.
+     */
     interface RowingAdditionalStatus1 {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
         elapsedTime: number;
+        /** speed in m/s (sent with 0.001 m/s resolution). Checked the value but it can not be right, is the doc wrong? */
         speed: number;
+        /** stroke rate, in strokes per minute */
         strokeRate: number;
+        /** heart rate, in beats per minute; null when there is no valid heart rate (the PM sends 255) */
         heartRate: number;
+        /** pace per 500m of the current stroke, in milliseconds (sent with 0.01 s resolution) */
         currentPace: number;
+        /** average pace per 500m of the workout, in milliseconds (sent with 0.01 s resolution) */
         averagePace: number;
+        /** rest distance; the spec gives no unit */
         restDistance: number;
+        /** rest time, in milliseconds (sent with 0.01 s resolution) */
         restTime: number;
+        /** average power of the workout (the value of CSAFE_PM_GET_TOTAL_AVG_POWER); only sent in multiplexed mode, otherwise null */
         averagePower: number;
-    }
-    interface RowingAdditionalStatus2 {
-        elapsedTime: number;
-        intervalCount: number;
-        averagePower: number;
-        totalCalories: number;
-        splitAveragePace: number;
-        splitAveragePower: number;
-        splitAverageCalories: number;
-        lastSplitTime: number;
-        lastSplitDistance: number;
-    }
-    interface RowingStrokeData {
-        elapsedTime: number;
-        distance: number;
-        driveLength: number;
-        driveTime: number;
-        strokeRecoveryTime: number;
-        strokeDistance: number;
-        peakDriveForce: number;
-        averageDriveForce: number;
-        workPerStroke: number;
-        strokeCount: number;
-    }
-    interface RowingAdditionalStrokeData {
-        elapsedTime: number;
-        strokePower: number;
-        strokeCalories: number;
-        strokeCount: number;
-        projectedWorkTime: number;
-        projectedWorkDistance: number;
-        workPerStroke: number;
-    }
-    interface RowingSplitIntervalData {
-        elapsedTime: number;
-        distance: number;
-        intervalTime: number;
-        intervalDistance: number;
-        intervalRestTime: number;
-        intervalRestDistance: number;
-        intervalType: IntervalType;
-        intervalNumber: number;
-    }
-    interface RowingAdditionalSplitIntervalData {
-        elapsedTime: number;
-        intervalAverageStrokeRate: number;
-        intervalWorkHeartrate: number;
-        intervalRestHeartrate: number;
-        intervalAveragePace: number;
-        intervalTotalCalories: number;
-        intervalAverageCalories: number;
-        intervalSpeed: number;
-        intervalPower: number;
-        splitAverageDragFactor: number;
-        intervalNumber: number;
-    }
-    interface WorkoutSummaryData {
-        logEntryDate: number;
-        logEntryTime: number;
-        elapsedTime: number;
-        distance: number;
-        averageStrokeRate: number;
-        endingHeartrate: number;
-        averageHeartrate: number;
-        minHeartrate: number;
-        maxHeartrate: number;
-        dragFactorAverage: number;
-        recoveryHeartRate: number;
-        workoutType: WorkoutType;
-        averagePace: number;
-    }
-    interface AdditionalWorkoutSummaryData {
-        logEntryDate: number;
-        logEntryTime: number;
-        intervalType: IntervalType;
-        intervalSize: number;
-        intervalCount: number;
-        totalCalories: number;
-        watts: number;
-        totalRestDistance: number;
-        intervalRestTime: number;
-        averageCalories: number;
-    }
-    interface AdditionalWorkoutSummaryData2 {
-        logEntryDate: number;
-        logEntryTime: number;
-        averagePace: number;
-        gameIdentifier: number;
-        gameScore: number;
+        /** erg machine type; for MultiErg workouts the machine type of the current interval, which may differ from the
+         * connected machine. null when the PM does not send it (older firmware) */
         ergMachineType: ErgmachineType;
     }
+    /**
+     * Data of the C2 rowing additional status 2 characteristic (0x0033, 20 bytes; multiplexed id 0x33, 18 bytes),
+     * sent by `rowingAdditionalStatus2Event`.
+     */
+    interface RowingAdditionalStatus2 {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** the workout interval count */
+        intervalCount: number;
+        /** average power of the workout (the value of CSAFE_PM_GET_TOTAL_AVG_POWER); null in multiplexed mode, which does not send it */
+        averagePower: number;
+        /** total calories of the workout */
+        totalCalories: number;
+        /** average pace per 500m of the current split or interval, in milliseconds (sent with 0.01 s resolution) */
+        splitAveragePace: number;
+        /** average power of the current split or interval, in watts */
+        splitAveragePower: number;
+        /** average calories of the current split or interval, in calories per hour
+         * (the spec says cals/hr for this characteristic and cals for the multiplexed one) */
+        splitAverageCalories: number;
+        /** time of the last split, in milliseconds (sent with 0.1 s resolution) */
+        lastSplitTime: number;
+        /** distance of the last split, in meters */
+        lastSplitDistance: number;
+    }
+    /**
+     * Data of the C2 rowing stroke data characteristic (0x0035, 20 bytes; multiplexed id 0x35, 18 bytes),
+     * sent by `rowingStrokeDataEvent` after every stroke.
+     */
+    interface RowingStrokeData {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** distance of the workout, in meters (sent with 0.1 m resolution) */
+        distance: number;
+        /** drive length, in meters (sent with 0.01 m resolution, max 2.55 m) */
+        driveLength: number;
+        /** drive time, in milliseconds (sent with 0.01 s resolution, max 2.55 s) */
+        driveTime: number;
+        /** recovery time of the stroke, in milliseconds (sent with 0.01 s resolution, max 655.35 s) */
+        strokeRecoveryTime: number;
+        /** distance of the stroke, in meters (sent with 0.01 m resolution, max 655.35 m) */
+        strokeDistance: number;
+        /** peak drive force, in pounds of force (sent with 0.1 lbs resolution) */
+        peakDriveForce: number;
+        /** average drive force, in pounds of force (sent with 0.1 lbs resolution) */
+        averageDriveForce: number;
+        /** work per stroke, in Joules (sent with 0.1 J resolution, max 6553.5 J); null in multiplexed mode,
+         * which sends it in RowingAdditionalStrokeData instead */
+        workPerStroke: number;
+        /** number of strokes of the workout */
+        strokeCount: number;
+    }
+    /**
+     * Data of the C2 rowing additional stroke data characteristic (0x0036, 15 bytes; multiplexed id 0x36, 17 bytes),
+     * sent by `rowingAdditionalStrokeDataEvent` after every stroke.
+     */
+    interface RowingAdditionalStrokeData {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** power of the stroke, in watts */
+        strokePower: number;
+        /** caloric burn rate of the stroke, in calories per hour */
+        strokeCalories: number;
+        /** number of strokes of the workout */
+        strokeCount: number;
+        /** projected work time, in milliseconds (sent in whole seconds) */
+        projectedWorkTime: number;
+        /** projected work distance, in meters */
+        projectedWorkDistance: number;
+        /** work per stroke, in Joules (sent with 0.1 J resolution); only sent in multiplexed mode, otherwise null
+         * (then it is in RowingStrokeData) */
+        workPerStroke: number;
+    }
+    /**
+     * Data of the C2 rowing split/interval data characteristic (0x0037, 18 bytes; multiplexed id 0x37),
+     * sent by `rowingSplitIntervalDataEvent` at the end of every split or interval.
+     */
+    interface RowingSplitIntervalData {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** distance of the workout, in meters (sent with 0.1 m resolution) */
+        distance: number;
+        /** time of the split or interval, in milliseconds (sent with 0.1 s resolution) */
+        intervalTime: number;
+        /** distance of the split or interval, in meters */
+        intervalDistance: number;
+        /** rest time of the interval, in milliseconds (sent in whole seconds) */
+        intervalRestTime: number;
+        /** rest distance of the interval, in meters */
+        intervalRestDistance: number;
+        /** changes with where you are in the interval (work, rest ...); use the workout type to know whether the intervals are time or distance intervals */
+        intervalType: IntervalType;
+        /** number of the split or interval */
+        intervalNumber: number;
+    }
+    /**
+     * Data of the C2 rowing additional split/interval data characteristic (0x0038, 19 bytes; multiplexed id 0x38),
+     * sent by `rowingAdditionalSplitIntervalDataEvent` at the end of every split or interval.
+     */
+    interface RowingAdditionalSplitIntervalData {
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** average stroke rate of the split or interval, in strokes per minute */
+        intervalAverageStrokeRate: number;
+        /** work heart rate of the split or interval, in beats per minute */
+        intervalWorkHeartrate: number;
+        /** rest heart rate of the split or interval, in beats per minute */
+        intervalRestHeartrate: number;
+        /** average pace per 500m of the split or interval, in milliseconds (sent with 0.1 s resolution) */
+        intervalAveragePace: number;
+        /** total calories of the split or interval */
+        intervalTotalCalories: number;
+        /** average caloric burn rate of the split or interval, in calories per hour */
+        intervalAverageCalories: number;
+        /** speed of the split or interval, in m/s (sent with 0.001 m/s resolution) */
+        intervalSpeed: number;
+        /** power of the split or interval, in watts */
+        intervalPower: number;
+        /** average drag factor of the split */
+        splitAverageDragFactor: number;
+        /** number of the split or interval */
+        intervalNumber: number;
+        /** erg machine type; for MultiErg workouts the machine type of the current interval, which may differ from the
+         * connected machine. null when the PM does not send it (older firmware) */
+        ergMachineType: ErgmachineType;
+    }
+    /**
+     * Data of the C2 rowing end of workout summary data characteristic (0x0039, 20 bytes; multiplexed id 0x39, 18 bytes),
+     * sent by `workoutSummaryDataEvent` when the workout ends.
+     */
+    interface WorkoutSummaryData {
+        /** date of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryDate: number;
+        /** time of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryTime: number;
+        /** elapsed time of the workout, in milliseconds (sent with 0.01 s resolution) */
+        elapsedTime: number;
+        /** distance of the workout, in meters (sent with 0.1 m resolution) */
+        distance: number;
+        /** average stroke rate, in strokes per minute */
+        averageStrokeRate: number;
+        /** heart rate at the end of the workout, in beats per minute */
+        endingHeartrate: number;
+        /** average heart rate, in beats per minute */
+        averageHeartrate: number;
+        /** lowest heart rate, in beats per minute */
+        minHeartrate: number;
+        /** highest heart rate, in beats per minute */
+        maxHeartrate: number;
+        /** average drag factor */
+        dragFactorAverage: number;
+        /** heart rate after 1 minute of rest, in beats per minute; 0 when not valid. After that minute the PM5 sends
+         * the summary again with this value, unless the monitor was turned off or a new workout was started. */
+        recoveryHeartRate: number;
+        workoutType: WorkoutType;
+        /** average pace per 500m, in milliseconds (sent with 0.1 s resolution); null in multiplexed mode, which does not send it
+         * (it is in AdditionalWorkoutSummaryData2) */
+        averagePace: number;
+    }
+    /**
+     * Data of the C2 rowing end of workout additional summary data characteristic (0x003A, 19 bytes;
+     * multiplexed id 0x3A, 18 bytes), sent by `additionalWorkoutSummaryDataEvent` when the workout ends.
+     */
+    interface AdditionalWorkoutSummaryData {
+        /** date of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryDate: number;
+        /** time of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryTime: number;
+        /** type of the split or interval where the workout was ended (use the workout type to know whether the intervals
+         * are time or distance intervals); null in multiplexed mode, which does not send it */
+        intervalType: IntervalType;
+        /** size of the splits or intervals, in meters or seconds */
+        intervalSize: number;
+        /** number of splits or intervals */
+        intervalCount: number;
+        /** total calories of the workout */
+        totalCalories: number;
+        /** power, in watts */
+        watts: number;
+        /** total rest distance, in meters */
+        totalRestDistance: number;
+        /** rest time of the intervals, in seconds */
+        intervalRestTime: number;
+        /** average caloric burn rate, in calories per hour */
+        averageCalories: number;
+    }
+    /**
+     * Data of the C2 rowing end of workout additional summary data 2 (multiplexed id 0x3C, 10 bytes),
+     * sent by `additionalWorkoutSummaryData2Event` when the workout ends.
+     * Only available when multiplex is true: there is no separate characteristic for it.
+     */
+    interface AdditionalWorkoutSummaryData2 {
+        /** date of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryDate: number;
+        /** time of the log entry, as sent by the PM (2 bytes); the spec does not define the format */
+        logEntryTime: number;
+        /** average pace per 500m, in milliseconds (sent with 0.1 s resolution) */
+        averagePace: number;
+        /** the game identifier / workout verified byte as sent: the lowest 4 bits are the game id
+         * (`gameIdentifier & 0x0F`, a GameId), the highest 4 bits the workout verified flag (`gameIdentifier >> 4`) */
+        gameIdentifier: number;
+        /** the game of the workout: the lowest 4 bits of gameIdentifier */
+        gameId: GameId;
+        /** the workout verified flag: the highest 4 bits of gameIdentifier. The spec gives no values */
+        workoutVerified: number;
+        /** score of the game: 1 point per unit for fish and darts, 0.1% per unit for target */
+        gameScore: number;
+        /** for MultiErg workouts this is one of the MultiErg machine types, which may differ from the connected machine */
+        ergMachineType: ErgmachineType;
+    }
+    /**
+     * Data of the C2 rowing heart rate belt information characteristic (0x003B, 6 bytes; multiplexed id 0x3B),
+     * sent by `heartRateBeltInformationEvent` when it changes.
+     * The csafe command getExtendedHeartRateMonitor returns the same, and setExtendedHeartRateMonitor pairs a known belt.
+     */
     interface HeartRateBeltInformation {
+        /** manufacturer id of the belt */
         manufacturerId: number;
+        /** device type of the belt */
         deviceType: number;
+        /** 4 byte id of the belt */
         beltId: number;
     }
 }
@@ -892,6 +1073,7 @@ declare namespace ergometer.csafe.defs {
         CSAFE_PM_GET_STROKESTATS = 110,// 0x6E
         CSAFE_PM_GET_DIAGLOG_RECORD_NUM = 112,// 0x70
         CSAFE_PM_GET_DIAGLOG_RECORD = 113,// 0x71
+        PM_GET_CURRENT_WORKOUT_HASH = 114,// 0x72
         PM_GET_GAME_SCORE = 120,// 0x78
         GETPMDATA_CMD_LONG_MAX = 121
     }
@@ -1277,6 +1459,20 @@ declare namespace ergometer.csafe {
          * Response: byte 0, battery level percent.
          */
         getBatteryLevelPercent(params: ICommandGetBatteryLevelPercent): IBuffer;
+    }
+    interface ICommandGetCurrentWorkoutHash extends ICommandParamsBase {
+        onDataReceived: (value: string) => void;
+    }
+    interface IBuffer {
+        /**
+         * The hash of the current (last logged) workout, as 16 uppercase hex characters, most significant byte first.
+         * The Bluetooth logged workout characteristic (0x003F) sends the same hash.
+         *
+         * Command: CSAFE_PM_GET_CURRENT_WORKOUT_HASH (0x72), C2 proprietary, sent in the CSAFE_GETPMDATA_CMD (0x7F) wrapper.
+         * Sends: byte 0, 0 (unused).
+         * Response: bytes 0-7 hash (most significant byte first), bytes 8-15 0 (unused).
+         */
+        getCurrentWorkoutHash(params: ICommandGetCurrentWorkoutHash): IBuffer;
     }
     interface ICommandGetDateTime extends ICommandParamsBase {
         onDataReceived: (value: Date) => void;

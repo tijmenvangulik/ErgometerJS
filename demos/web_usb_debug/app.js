@@ -4836,7 +4836,8 @@
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_LO"] = 13] = "REST_TIME_LO";
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_MID"] = 14] = "REST_TIME_MID";
     PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["REST_TIME_HI"] = 15] = "REST_TIME_HI";
-    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 16] = "BLE_PAYLOAD_SIZE";
+    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["ERG_MACHINE_TYPE"] = 16] = "ERG_MACHINE_TYPE";
+    PM_Extra_Status1_BLE_Payload2[PM_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 17] = "BLE_PAYLOAD_SIZE";
     return PM_Extra_Status1_BLE_Payload2;
   })(PM_Extra_Status1_BLE_Payload || {});
   var PM_Mux_Extra_Status1_BLE_Payload = /* @__PURE__ */ ((PM_Mux_Extra_Status1_BLE_Payload2) => {
@@ -4858,7 +4859,8 @@
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["REST_TIME_HI"] = 15] = "REST_TIME_HI";
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["AVG_POWER_LO"] = 16] = "AVG_POWER_LO";
     PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["AVG_POWER_HI"] = 17] = "AVG_POWER_HI";
-    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 18] = "BLE_PAYLOAD_SIZE";
+    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["ERG_MACHINE_TYPE"] = 18] = "ERG_MACHINE_TYPE";
+    PM_Mux_Extra_Status1_BLE_Payload2[PM_Mux_Extra_Status1_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 19] = "BLE_PAYLOAD_SIZE";
     return PM_Mux_Extra_Status1_BLE_Payload2;
   })(PM_Mux_Extra_Status1_BLE_Payload || {});
   var PM_Extra_Status2_BLE_Payload = /* @__PURE__ */ ((PM_Extra_Status2_BLE_Payload2) => {
@@ -5034,7 +5036,8 @@
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["POWER_HI"] = 15] = "POWER_HI";
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["AVG_DRAG_FACTOR"] = 16] = "AVG_DRAG_FACTOR";
     PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["INT_NUMBER"] = 17] = "INT_NUMBER";
-    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 18] = "BLE_PAYLOAD_SIZE";
+    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["ERG_MACHINE_TYPE"] = 18] = "ERG_MACHINE_TYPE";
+    PM_Extra_Split_Interval_Data_BLE_Payload2[PM_Extra_Split_Interval_Data_BLE_Payload2["BLE_PAYLOAD_SIZE"] = 19] = "BLE_PAYLOAD_SIZE";
     return PM_Extra_Split_Interval_Data_BLE_Payload2;
   })(PM_Extra_Split_Interval_Data_BLE_Payload || {});
   var PM_Workout_Summary_Data_BLE_Payload = /* @__PURE__ */ ((PM_Workout_Summary_Data_BLE_Payload2) => {

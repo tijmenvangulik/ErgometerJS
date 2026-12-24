@@ -1240,10 +1240,16 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
             averagePace : this.calcPace(data.getUint8(ble.PM_Extra_Status1_BLE_Payload.AVG_PACE_LO),data.getUint8(ble.PM_Extra_Status1_BLE_Payload.AVG_PACE_HI)),
             restDistance : data.getUint16(ble.PM_Extra_Status1_BLE_Payload.REST_DISTANCE_LO,true),
             restTime : utils.getUint24(data,ble.PM_Extra_Status1_BLE_Payload.REST_TIME_LO)*10, //mili seconds
-            averagePower : null
+            averagePower : null,
+            ergMachineType : null
         };
         if (data.byteLength>ble.PM_Mux_Extra_Status1_BLE_Payload.AVG_POWER_HI) //multiplexed only (19 bytes incl. erg machine type)
             parsed.averagePower=data.getUint16(ble.PM_Mux_Extra_Status1_BLE_Payload.AVG_POWER_LO,true);
+        //the erg machine type is the last byte: byte 16 of the characteristic (17 bytes), byte 18 when multiplexed (19 bytes)
+        if (data.byteLength>ble.PM_Mux_Extra_Status1_BLE_Payload.ERG_MACHINE_TYPE)
+            parsed.ergMachineType=data.getUint8(ble.PM_Mux_Extra_Status1_BLE_Payload.ERG_MACHINE_TYPE);
+        else if (data.byteLength==ble.PM_Extra_Status1_BLE_Payload.BLE_PAYLOAD_SIZE)
+            parsed.ergMachineType=data.getUint8(ble.PM_Extra_Status1_BLE_Payload.ERG_MACHINE_TYPE);
 
         if ( JSON.stringify(this.rowingAdditionalStatus1) !== JSON.stringify(parsed)) {
             this.rowingAdditionalStatus1Event.pub(parsed);
@@ -1398,8 +1404,11 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
             intervalSpeed : data.getUint16(ble.PM_Extra_Split_Interval_Data_BLE_Payload.SPEED_LO,true)/1000, //m/s
             intervalPower : data.getUint16(ble.PM_Extra_Split_Interval_Data_BLE_Payload.POWER_LO,true),
             splitAverageDragFactor :  data.getUint8(ble.PM_Extra_Split_Interval_Data_BLE_Payload.AVG_DRAG_FACTOR),
-            intervalNumber :  data.getUint8(ble.PM_Extra_Split_Interval_Data_BLE_Payload.INT_NUMBER)
+            intervalNumber :  data.getUint8(ble.PM_Extra_Split_Interval_Data_BLE_Payload.INT_NUMBER),
+            ergMachineType : null
         };
+        if (data.byteLength>ble.PM_Extra_Split_Interval_Data_BLE_Payload.ERG_MACHINE_TYPE)
+            parsed.ergMachineType=data.getUint8(ble.PM_Extra_Split_Interval_Data_BLE_Payload.ERG_MACHINE_TYPE);
 
         if (JSON.stringify(this.rowingAdditionalSplitIntervalData) !== JSON.stringify(parsed)) {
             this.rowingAdditionalSplitIntervalDataEvent.pub(parsed);
@@ -1488,11 +1497,14 @@ export class PerformanceMonitorBle extends PerformanceMonitorBase {
      */
     protected handleAdditionalWorkoutSummaryData2(data:DataView)  {
 
+        var gameIdentifier = data.getUint8(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.GAME_ID);
         var parsed:AdditionalWorkoutSummaryData2 = {
                 logEntryDate : data.getUint16(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.LOG_DATE_LO,true),
                 logEntryTime : data.getUint16(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.LOG_TIME_LO,true),
                 averagePace : data.getUint16(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.AVG_PACE_LO,true)*100, //0.1 sec lsb -> ms
-                gameIdentifier : data.getUint8(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.GAME_ID),
+                gameIdentifier : gameIdentifier,
+                gameId : gameIdentifier & 0x0F, //lower nibble
+                workoutVerified : (gameIdentifier & 0xF0) >> 4, //upper nibble
                 gameScore :  data.getUint16(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.GAME_SCORE_LO,true),
                 ergMachineType : data.getUint8(ble.PM_Mux_Extra_Workout_Summary2_Data_BLE_Payload.MACHINE_TYPE),
             };

@@ -3,7 +3,7 @@
  * Created by tijmen on 28-12-15.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Unit = exports.Program = exports.PowerCurveSource = exports.SampleRate = exports.WorkoutDurationType = exports.StrokeState = exports.RowingState = exports.WorkoutState = exports.IntervalType = exports.ScreenValueCsafe = exports.ScreenValue = exports.ScreenType = exports.WorkoutType = exports.ErgmachineType = exports.RowingSampleRate = void 0;
+exports.Unit = exports.Program = exports.PowerCurveSource = exports.SampleRate = exports.WorkoutDurationType = exports.StrokeState = exports.RowingState = exports.WorkoutState = exports.IntervalType = exports.ScreenValueCsafe = exports.ScreenValue = exports.ScreenType = exports.GameId = exports.WorkoutType = exports.ErgmachineType = exports.RowingSampleRate = void 0;
 var RowingSampleRate;
 (function (RowingSampleRate) {
     RowingSampleRate[RowingSampleRate["rate1sec"] = 0] = "rate1sec";
@@ -27,7 +27,18 @@ var ErgmachineType;
     ErgmachineType[ErgmachineType["slidesDynamic"] = 32] = "slidesDynamic";
     ErgmachineType[ErgmachineType["staticDyno"] = 64] = "staticDyno";
     ErgmachineType[ErgmachineType["staticSki"] = 128] = "staticSki";
+    /** not the number of machine types of the spec (227); kept at 129 for compatibility */
     ErgmachineType[ErgmachineType["num"] = 129] = "num";
+    ErgmachineType[ErgmachineType["staticSimulator"] = 7] = "staticSimulator";
+    ErgmachineType[ErgmachineType["staticSkiSimulator"] = 143] = "staticSkiSimulator";
+    /** bike, no arms */
+    ErgmachineType[ErgmachineType["bike"] = 192] = "bike";
+    ErgmachineType[ErgmachineType["bikeArms"] = 193] = "bikeArms";
+    ErgmachineType[ErgmachineType["bikeNoArms"] = 194] = "bikeNoArms";
+    ErgmachineType[ErgmachineType["bikeSimulator"] = 207] = "bikeSimulator";
+    ErgmachineType[ErgmachineType["multiErgRow"] = 224] = "multiErgRow";
+    ErgmachineType[ErgmachineType["multiErgSki"] = 225] = "multiErgSki";
+    ErgmachineType[ErgmachineType["multiErgBike"] = 226] = "multiErgBike";
 })(ErgmachineType || (exports.ErgmachineType = ErgmachineType = {}));
 //Workout Type
 var WorkoutType;
@@ -44,7 +55,21 @@ var WorkoutType;
     WorkoutType[WorkoutType["variableUndefinedRestInterval"] = 9] = "variableUndefinedRestInterval";
     WorkoutType[WorkoutType["fixedCalorie"] = 10] = "fixedCalorie";
     WorkoutType[WorkoutType["fixedWattMinutes"] = 11] = "fixedWattMinutes";
+    WorkoutType[WorkoutType["fixedCalorieInterval"] = 12] = "fixedCalorieInterval";
 })(WorkoutType || (exports.WorkoutType = WorkoutType = {}));
+/**
+ * Game ID, the values of the Game ID enum in appendix A of the Concept2 CSAFE spec.
+ * In AdditionalWorkoutSummaryData2.gameIdentifier it is in the lowest 4 bits (`gameIdentifier & 0x0F`).
+ */
+var GameId;
+(function (GameId) {
+    GameId[GameId["none"] = 0] = "none";
+    GameId[GameId["fish"] = 1] = "fish";
+    GameId[GameId["dart"] = 2] = "dart";
+    GameId[GameId["targetBasic"] = 3] = "targetBasic";
+    GameId[GameId["targetAdvanced"] = 4] = "targetAdvanced";
+    GameId[GameId["crossTraining"] = 5] = "crossTraining";
+})(GameId || (exports.GameId = GameId = {}));
 var ScreenType;
 (function (ScreenType) {
     ScreenType[ScreenType["None"] = 0] = "None";

@@ -1,3 +1,10 @@
+- 1.8.5
+  * The data of the Bluetooth events (`RowingGeneralStatus` ... `HeartRateBeltInformation`) has documentation from the Concept2 CSAFE specification for every property: unit, resolution sent by the PM, and when it is null.
+  * New fields in the Bluetooth event data:
+    * `ergMachineType` in `RowingAdditionalStatus1` and `RowingAdditionalSplitIntervalData`, the last byte of those characteristics. It is null when the PM does not send it (older firmware).
+    * `gameId` (new `GameId` enum, the lowest 4 bits of `gameIdentifier`) and `workoutVerified` (the highest 4 bits) in `AdditionalWorkoutSummaryData2`. `gameIdentifier` is unchanged.
+  * Added the missing values of the spec: `WorkoutType.fixedCalorieInterval` (12) and `ErgmachineType` `staticSimulator`, `staticSkiSimulator`, `bike`, `bikeArms`, `bikeNoArms`, `bikeSimulator`, `multiErgRow`, `multiErgSki` and `multiErgBike`.
+  * New csafe command `getCurrentWorkoutHash` (CSAFE_PM_GET_CURRENT_WORKOUT_HASH, 0x72): the hash of the last logged workout as 16 hex characters.
 - 1.8.4
   * Fix `WorkoutDurationType.wattMin`: it is now 0xC0, the watt-minutes value of the Concept2 CSAFE spec (it was 0x60). `WorkoutDurationType.watts` (also 0xC0) is deprecated, the spec has no "watts" duration type.
   * The getters `getHeartRate`, `getCadence`, `getPace`, `getPower`, `getCalories`, `getDistance`, `getHorizontal`, `getWork`, `getWorkoutIntervalCount`, `getWorkoutIntervalRestTime`, `getWorkoutIntervalType`, `getWorkoutState` and `getWorkoutType` are now declared with their own params interface, so the value of `onDataReceived` is typed (it was `any`) and `onDataReceived` is required.
